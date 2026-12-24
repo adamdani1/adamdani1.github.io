@@ -1,0 +1,9 @@
+* text=auto
+*.pdf binary
+*.woff2 binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+js/vendor/* linguist-vendored
+*.html text eol=lf
+*.js text eol=lf
