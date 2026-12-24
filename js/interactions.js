@@ -85,6 +85,13 @@
     failure = $("#cf-fail"),
     success = $("#cf-success"),
     fallback = $("#email-fallback");
+  const pending = document.createElement("div");
+  pending.id = "cf-pending";
+  pending.setAttribute("role", "status");
+  pending.setAttribute("aria-live", "polite");
+  pending.hidden = true;
+  form.after(pending);
+  let awaitingConfirmation = false;
   const projectNames = () => [
     "Marbio RAG",
     "HealthBridge AI",
@@ -114,8 +121,8 @@
   const errors = {
     failure: () =>
       tr(
-        "L’envoi n’a pas pu être confirmé. Votre texte reste dans le formulaire. Pour éviter un doublon, attendez une minute ou utilisez votre messagerie.",
-        "Delivery could not be confirmed. Your text is still here. Wait one minute before retrying, or use your email app.",
+        "Confirmation indisponible. Votre message a peut-être déjà été reçu. Votre texte est conservé ici. Évitez de le renvoyer immédiatement.",
+        "No confirmation yet. Your message may already have arrived. Your text is still here. Please avoid sending it again right away.",
       ),
     activation: () =>
       tr(
@@ -163,6 +170,13 @@
             "What would you like to know about this project?",
           );
     $("#meter").textContent = message.value.length + " / 3000";
+    pending.hidden = !awaitingConfirmation;
+    if (awaitingConfirmation) {
+      pending.textContent = tr(
+        "En attente de confirmation du service d’envoi. Vous pouvez continuer à parcourir cette page. Inutile de renvoyer votre message.",
+        "Waiting for the mail service to confirm. You can keep browsing this page. Please don’t send your message again.",
+      );
+    }
     send.disabled = busy;
     send.setAttribute("aria-busy", String(busy));
     send.querySelector("span").textContent = busy
@@ -288,8 +302,8 @@
     if (previous === signature && Date.now() < blockedUntil) {
       showToast(
         tr(
-          "Envoi déjà effectué. Patientez avant de réessayer.",
-          "Already submitted. Please wait before retrying.",
+          "Tentative récente. Patientez avant de réessayer.",
+          "Recent attempt. Please wait before retrying.",
         ),
       );
       return;
@@ -297,7 +311,15 @@
     previous = signature;
     blockedUntil = Date.now() + 60000;
     const controller = new AbortController(),
-      timer = setTimeout(() => controller.abort(), 45000);
+      timer = setTimeout(() => controller.abort(), 90000);
+    const slow = setTimeout(() => {
+      awaitingConfirmation = true;
+      const rect = send.getBoundingClientRect();
+      const visible = rect.top < innerHeight && rect.bottom > 0;
+      form.hidden = true;
+      update();
+      if (visible) pending.scrollIntoView({ block: "nearest" });
+    }, 4000);
     busy = true;
     problem = "";
     update();
@@ -326,17 +348,27 @@
         return;
       }
       if (!response.ok || !(json.success === true || json.success === "true")) throw new Error();
+      pending.hidden = true;
       blockedUntil = Date.now() + 300000;
       form.reset();
       chosen = null;
       form.hidden = true;
       success.hidden = false;
-      success.focus({ preventScroll: true });
-      success.scrollIntoView({ block: "nearest" });
+      const rect = success.getBoundingClientRect();
+      if (rect.top < innerHeight && rect.bottom > 0) {
+        success.focus({ preventScroll: true });
+        success.scrollIntoView({ block: "nearest" });
+      }
     } catch {
+      blockedUntil = Date.now() + 60000;
       problem = "failure";
     } finally {
       clearTimeout(timer);
+      clearTimeout(slow);
+      const rect = pending.getBoundingClientRect();
+      const inView = !awaitingConfirmation || (rect.top < innerHeight && rect.bottom > 0);
+      awaitingConfirmation = false;
+      form.hidden = !success.hidden;
       busy = false;
       want.disabled = day.disabled = hour.disabled = false;
       fields.forEach((el) => (el.readOnly = false));
@@ -345,7 +377,7 @@
       update();
       if (problem) {
         fallback.href = alternate;
-        failure.scrollIntoView({ block: "nearest" });
+        if (inView) failure.scrollIntoView({ block: "nearest" });
       }
     }
   });
