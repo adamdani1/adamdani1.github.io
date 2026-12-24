@@ -1,4 +1,4 @@
-/* Navigation, projets et formulaire. Les variables de langue et de contact sont dأ©finies dans config.js et translations.js. */
+/* Navigation, projets et formulaire. Les variables de langue et de contact sont définies dans config.js et translations.js. */
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const list = (selector) => [...document.querySelectorAll(selector)];
@@ -32,7 +32,7 @@
       range.selectNodeContents($(".info-tile .tile-value"));
       getSelection().removeAllRanges();
       getSelection().addRange(range);
-      showToast(tr("Adresse sأ©lectionnأ©e. Utilisez la commande Copier.", "Address selected. Use Copy."));
+      showToast(tr("Adresse sélectionnée. Utilisez la commande Copier.", "Address selected. Use Copy."));
     }
   };
 
@@ -42,7 +42,7 @@
     dialog = $("#cert-dialog");
   function certView() {
     const grid = stage.classList.contains("grid");
-    view.textContent = grid ? tr("Dأ©filement", "Carousel") : tr("Tout afficher", "View all");
+    view.textContent = grid ? tr("Défilement", "Carousel") : tr("Tout afficher", "View all");
     view.setAttribute("aria-pressed", String(grid));
   }
   view.onclick = () => {
@@ -53,7 +53,7 @@
     const card = e.target.closest(".cc");
     if (!card) return;
     const c = CERTS.find((v) => v.file === card.dataset.file);
-    $("#cert-heading").textContent = c.name + " آ· " + c.issuer;
+    $("#cert-heading").textContent = c.name + " · " + c.issuer;
     $("#cert-large").src = card.querySelector(".cc-img > img").src;
     $("#cert-large").alt = c.name;
     dialog.showModal();
@@ -106,7 +106,7 @@
   const projectNames = () => [
     "Marbio RAG",
     "HealthBridge AI",
-    tr("Prأ©diction du diabأ¨te", "Diabetes prediction"),
+    tr("Prédiction du diabète", "Diabetes prediction"),
     "VITATECH",
     "Smart Parking",
     tr("Internat UIB", "UIB dormitory"),
@@ -114,35 +114,35 @@
   const reasons = {
     intern: () =>
       tr(
-        "Prأ©cisez la mission, le lieu et les dates du stageâ€¦",
-        "Describe the role, location and internship datesâ€¦",
+        "Précisez la mission, le lieu et les dates du stage…",
+        "Describe the role, location and internship dates…",
       ),
     project: () =>
       tr(
-        "Que souhaitez-vous rأ©aliser ? Parlez-moi du besoin et du dأ©lai envisagأ©â€¦",
-        "What would you like to build? Tell me about your goals and timelineâ€¦",
+        "Que souhaitez-vous réaliser ? Parlez-moi du besoin et du délai envisagé…",
+        "What would you like to build? Tell me about your goals and timeline…",
       ),
     collab: () =>
       tr(
-        "Prأ©sentez votre أ©quipe et ce que nous pourrions faire ensembleâ€¦",
-        "Tell me about your team and how we could work togetherâ€¦",
+        "Présentez votre équipe et ce que nous pourrions faire ensemble…",
+        "Tell me about your team and how we could work together…",
       ),
     other: () => tr("Comment puis-je vous aider ?", "How can I help?"),
   };
   const errors = {
     failure: () =>
       tr(
-        "Confirmation indisponible. Votre message a peut-أھtre dأ©jأ  أ©tأ© reأ§u. Le lien ci-dessous reprend votre message. أ‰vitez de le renvoyer immأ©diatement.",
+        "Confirmation indisponible. Votre message a peut-être déjà été reçu. Le lien ci-dessous reprend votre message. Évitez de le renvoyer immédiatement.",
         "No confirmation yet. Your message may already have arrived. The link below includes your original message. Please avoid sending it again right away.",
       ),
     activation: () =>
       tr(
-        "Le service attend une confirmation de lâ€™adresse de rأ©ception. Utilisez votre messagerie pour cet envoi.",
-        "The recipientâ€™s address is awaiting confirmation. Please use your email app.",
+        "Le service attend une confirmation de l’adresse de réception. Utilisez votre messagerie pour cet envoi.",
+        "The recipient’s address is awaiting confirmation. Please use your email app.",
       ),
     rate: () =>
       tr(
-        "Trop de tentatives. Rأ©essayez plus tard ou utilisez votre messagerie.",
+        "Trop de tentatives. Réessayez plus tard ou utilisez votre messagerie.",
         "Too many requests. Try again later or use your email app.",
       ),
   };
@@ -153,8 +153,9 @@
     day = $("#day"),
     hour = $("#hour"),
     tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  let previous = "",
-    blockedUntil = 0;
+  // Keep identical messages from being sent twice while a slow response is pending.
+  const recent = new Map();
+  let latestRequest = 0;
   const dateISO = (d) =>
     [
       d.getFullYear(),
@@ -166,9 +167,9 @@
     day.min = dateISO(new Date());
     $("#time-options").hidden = !want.checked;
     $("#zone").textContent =
-      tr("Heure locale آ· ", "Local time آ· ") +
+      tr("Heure locale · ", "Local time · ") +
       tz +
-      tr(" آ· أ€ confirmer par e-mail", " آ· Subject to email confirmation");
+      tr(" · À confirmer par e-mail", " · Subject to email confirmation");
     if (!want.checked) $("#time-error").textContent = "";
     const value = form.elements.topic.value;
     context.hidden = chosen === null;
@@ -181,11 +182,11 @@
             "What would you like to know about this project?",
           );
     $("#meter").textContent = message.value.length + " / 3000";
-    pending.hidden = !busy;
-    if (busy) {
+    pending.hidden = !busy && !delayed;
+    if (busy || delayed) {
       pending.textContent = delayed
-        ? tr("Confirmation en attente. Inutile de renvoyer le message.", "Confirmation pending. No need to resend.")
-        : tr("Envoi en arriأ¨re-planâ€¦", "Sending in the backgroundâ€¦");
+        ? tr("Pas encore de confirmation. Vous pouvez continuer votre visite sans renvoyer le message.", "No confirmation yet. You can keep browsing without resending.")
+        : tr("Envoi en arrière-plan…", "Sending in the background…");
     }
     send.disabled = busy;
     send.hidden = busy;
@@ -199,7 +200,7 @@
     let error = "";
     if (el.id === "cf-name" && !v) error = tr("Indiquez votre nom.", "Enter your name.");
     if (el.id === "cf-email" && (!el.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)))
-      error = tr("Vأ©rifiez lâ€™adresse e-mail.", "Check your email address.");
+      error = tr("Vérifiez l’adresse e-mail.", "Check your email address.");
     if (el === message && !v) error = tr("Ajoutez votre message.", "Write a message.");
     $("#" + el.id + "-error").textContent = error;
     el.setAttribute("aria-invalid", String(!!error));
@@ -219,14 +220,14 @@
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span></span>';
     card.querySelector(".p-body").append(link);
     link.onclick = () => {
-      if (busy) draftChanged = true;
+      if (busy || delayed) draftChanged = true;
       chosen = i;
       form.elements.topic.value = "project";
       writeAgain();
     };
   });
   context.querySelector("button").onclick = () => {
-    if (busy) draftChanged = true;
+    if (busy || delayed) draftChanged = true;
     chosen = null;
     problem = "";
     update();
@@ -237,7 +238,7 @@
     fields[0].focus();
   };
   form.addEventListener("input", (e) => {
-    if (busy) draftChanged = true;
+    if (busy || delayed) draftChanged = true;
     problem = "";
     document.getElementById("time-error").textContent = "";
     if (e.target.name === "topic" && e.target.value !== "project") chosen = null;
@@ -262,7 +263,7 @@
         slot().getHours() !== Number(hour.value.slice(0, 2)))
     ) {
       $("#time-error").textContent = tr(
-        "Choisissez une date et une heure أ  venir.",
+        "Choisissez une date et une heure à venir.",
         "Choose a date and time in the future.",
       );
       (!day.value || day.value < day.min ? day : hour).focus();
@@ -270,14 +271,14 @@
     }
     const when = want.checked
       ? "\n\n" +
-        tr("Crأ©neau proposأ©", "Proposed time") +
-        " آ· " +
+        tr("Créneau proposé", "Proposed time") +
+        " · " +
         day.value +
         " " +
         hour.value +
         " (" +
         tz +
-        ")\nMohammedia آ· " +
+        ")\nMohammedia · " +
         new Intl.DateTimeFormat("fr-FR", {
           timeZone: "Africa/Casablanca",
           dateStyle: "long",
@@ -289,7 +290,7 @@
     const project = chosen === null ? "" : projectNames()[chosen];
     const subject = ["Portfolio", topic, project, name]
       .filter(Boolean)
-      .join(" آ· ")
+      .join(" · ")
       .replace(/[\r\n]/g, " ");
     const payload = {
       name,
@@ -309,23 +310,35 @@
       "&body=" +
       encodeURIComponent(body + "\n\n" + name + "\n" + email);
     const signature = JSON.stringify(payload);
-    if (previous === signature && Date.now() < blockedUntil) {
+    for (const [key, expiry] of recent) {
+      if (expiry <= Date.now()) recent.delete(key);
+    }
+    if (recent.has(signature)) {
       showToast(
         tr(
-          "Tentative rأ©cente. Patientez avant de rأ©essayer.",
+          "Tentative récente. Patientez avant de réessayer.",
           "Recent attempt. Please wait before retrying.",
         ),
       );
       return;
     }
-    previous = signature;
-    blockedUntil = Date.now() + 60000;
+    const requestId = ++latestRequest;
+    const remember = (duration) => {
+      const until = Date.now() + duration;
+      recent.set(signature, until);
+      setTimeout(() => {
+        if (recent.get(signature) === until) recent.delete(signature);
+      }, duration);
+    };
+    remember(95000);
     const controller = new AbortController(),
       timer = setTimeout(() => controller.abort(), 90000);
     const slow = setTimeout(() => {
+      if (requestId !== latestRequest) return;
+      busy = false;
       delayed = true;
       update();
-    }, 3000);
+    }, 1500);
     busy = true;
     draftChanged = delayed = false;
     problem = "";
@@ -338,11 +351,13 @@
         keepalive: true,
         signal: controller.signal,
       });
+      if (requestId !== latestRequest) return;
       if (response.status === 429) {
         problem = "rate";
         return;
       }
       const json = await response.json();
+      if (requestId !== latestRequest) return;
       if (response.status === 409) {
         problem = "failure";
         return;
@@ -352,7 +367,7 @@
         return;
       }
       if (!response.ok || !(json.success === true || json.success === "true")) throw new Error();
-      blockedUntil = Date.now() + 300000;
+      remember(300000);
       // Never erase changes made while the first request was in flight.
       if (!draftChanged) {
         form.reset();
@@ -362,28 +377,30 @@
       }
       const rect = (draftChanged ? pending : success).getBoundingClientRect();
       if (draftChanged || rect.top >= innerHeight || rect.bottom <= 0) {
-        showToast(tr("Message acceptأ© par le service dâ€™envoi.", "Message accepted by the mail service."));
+        showToast(tr("Message accepté par le service d’envoi.", "Message accepted by the mail service."));
       }
     } catch {
-      blockedUntil = Date.now() + 60000;
+      if (requestId !== latestRequest) return;
+      remember(60000);
       problem = "failure";
     } finally {
       clearTimeout(timer);
       clearTimeout(slow);
-      busy = false;
+      if (requestId !== latestRequest) return;
+      busy = delayed = false;
       update();
       if (problem) {
         fallback.href = alternate;
         const rect = failure.getBoundingClientRect();
         if (rect.top >= innerHeight || rect.bottom <= 0) {
-          showToast(tr("Vأ©rifiez le statut dans Contact.", "Check the status in Contact."));
+          showToast(tr("Vérifiez le statut dans Contact.", "Check the status in Contact."));
         }
       }
     }
   });
   function language() {
     list(".project-chat span").forEach(
-      (el) => (el.textContent = tr("أ‰changer sur ce projet", "Discuss this project")),
+      (el) => (el.textContent = tr("Échanger sur ce projet", "Discuss this project")),
     );
     fields.filter((el) => el.getAttribute("aria-invalid") === "true").forEach(validate);
     certView();
