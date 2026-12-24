@@ -188,6 +188,12 @@
         ? tr("Pas encore de confirmation. Vous pouvez continuer votre visite sans renvoyer le message.", "No confirmation yet. You can keep browsing without resending.")
         : tr("Envoi en arrière-plan…", "Sending in the background…");
     }
+    $("#cf-direct").textContent = tr("Ouvrir un brouillon dans ma messagerie", "Open a draft in my email app");
+    $("#cf-direct-note").textContent = tr(
+      "Envoyez le message depuis votre messagerie, sans passer par FormSubmit.",
+      "Send it yourself from your email app without going through FormSubmit.",
+    );
+    $("#cf-direct").disabled = busy;
     send.disabled = busy;
     send.hidden = busy;
     send.querySelector("span").textContent = tr("Envoyer le message", "Send message");
@@ -309,17 +315,22 @@
       encodeURIComponent(subject) +
       "&body=" +
       encodeURIComponent(body + "\n\n" + name + "\n" + email);
-    const signature = JSON.stringify(payload);
+    const signature = JSON.stringify([name, email, note, form.elements.topic.value, chosen, want.checked ? [day.value, hour.value] : null]);
     for (const [key, expiry] of recent) {
       if (expiry <= Date.now()) recent.delete(key);
     }
-    if (recent.has(signature)) {
+    if (recent.has(signature) && !(problem && e.submitter?.id === "cf-direct")) {
       showToast(
         tr(
           "Tentative récente. Patientez avant de réessayer.",
           "Recent attempt. Please wait before retrying.",
         ),
       );
+      return;
+    }
+    if (e.submitter?.id === "cf-direct") {
+      // Opening a local draft does not confirm delivery or submit to FormSubmit.
+      location.href = alternate;
       return;
     }
     const requestId = ++latestRequest;
