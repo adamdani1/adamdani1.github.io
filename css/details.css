@@ -847,27 +847,21 @@
 }
 
 #cf-pending {
-  margin: 20px 0;
-  padding: 24px;
-  border-radius: 16px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-hairline);
-  line-height: 1.65;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  font-size: 14px;
+  line-height: 1.5;
   text-align: center;
 }
 #cf-pending::before {
   content: "";
-  display: block;
-  width: 28px;
-  height: 28px;
-  margin: 0 auto 16px;
+  display: inline-block;
+  margin-right: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  border: 3px solid var(--color-hairline);
-  border-top-color: var(--color-accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #cf-pending::before { animation: cf-spin 1s linear infinite; }
-}
-@keyframes cf-spin {
-  to { transform: rotate(360deg); }
+  background: currentColor;
+  vertical-align: middle;
 }
