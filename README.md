@@ -1,7 +1,7 @@
 <h1 align="center">Adam Dani · Portfolio</h1>
 
 <p align="center">
-  <a href="https://adamdani1.github.io/"><img src="https://img.shields.io/badge/Visiter_mon_portfolio-1B3FCC?style=for-the-badge&amp;logo=githubpages&amp;logoColor=white" alt="Visiter mon portfolio"></a>
+  <a href="https://adamdani1.github.io/"><img src="assets/images/visit.svg" alt="Visiter mon portfolio"></a>
 </p>
 
 <p align="center">
@@ -29,11 +29,7 @@ Je suis élève ingénieur en **Génie digital et IA en santé** à SUPTECH Sant
 
 ## Le site
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-2547C8?logo=css&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-222222?logo=javascript)
-![Three.js](https://img.shields.io/badge/Three.js-111111?logo=threedotjs)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-24292F?logo=githubpages)
+![HTML5, CSS, JavaScript, Three.js et GitHub Pages](assets/images/stack.svg)
 
 Ce dépôt contient le code du portfolio bilingue et ses démonstrations interactives. Le site propose un thème clair et sombre, une galerie de certifications et **Ask Adam**, qui sélectionne des réponses préparées directement dans le navigateur.
 

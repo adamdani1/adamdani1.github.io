@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="46" viewBox="0 0 244 46" role="img" aria-label="Visiter mon portfolio">
+  <rect width="244" height="46" rx="11" fill="#1b3fcc"/>
+  <text x="24" y="29" fill="white" font-family="Arial, sans-serif" font-weight="bold" font-size="17">Visiter mon portfolio</text>
+  <path d="M202 30l14-14m-13 0h13v13" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="554" height="34" viewBox="0 0 554 34" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white">
+  <rect x="0" width="88" height="34" rx="8" fill="#b63818"/><text x="44" y="22" text-anchor="middle">HTML5</text>
+  <rect x="96" width="70" height="34" rx="8" fill="#2145c4"/><text x="131" y="22" text-anchor="middle">CSS</text>
+  <rect x="174" width="120" height="34" rx="8" fill="#604914"/><text x="234" y="22" text-anchor="middle">JavaScript</text>
+  <rect x="302" width="98" height="34" rx="8" fill="#502e9f"/><text x="351" y="22" text-anchor="middle">Three.js</text>
+  <rect x="408" width="146" height="34" rx="8" fill="#202739"/><text x="481" y="22" text-anchor="middle">GitHub Pages</text>
+</svg>
