@@ -78,31 +78,22 @@
 
   const form = $("#contact-form"),
     send = $("#cf-btn"),
-    message = $("#cf-msg");
-  const fields = [$("#cf-name"), $("#cf-email"), message],
-    chips = list(".topics input");
-  const context = $(".context"),
-    failure = $("#cf-fail"),
+    message = $("#cf-msg"),
+    fields = [$("#cf-name"), $("#cf-email"), message],
+    context = $(".context"),
+    status = $("#cf-status"),
     success = $("#cf-success"),
-    fallback = $("#email-fallback");
-  const pending = document.createElement("div");
-  pending.id = "cf-pending";
-  pending.setAttribute("role", "status");
-  pending.setAttribute("aria-live", "polite");
-  pending.hidden = true;
-  send.after(pending);
-  // Warm up the cross-origin connection only when someone starts using the form.
-  form.addEventListener("focusin", () => {
-    const origin = new URL(FORM_ENDPOINT, location.href).origin;
-    if (origin === location.origin) return;
-    const hint = document.createElement("link");
-    hint.rel = "preconnect";
-    hint.href = origin;
-    hint.crossOrigin = "anonymous";
-    document.head.append(hint);
-  }, { once: true });
-  let draftChanged = false;
-  let delayed = false;
+    draft = $("#cf-draft"),
+    manual = $("#cf-manual"),
+    copyStatus = $("#cf-copy-status");
+  // Let the bilingual validation messages handle direct sends. Drafts can be incomplete.
+  form.noValidate = true;
+  const canSend = !!form.elements.access_key.value && location.protocol !== "file:";
+  const address = CONTACT_EMAIL;
+  $("#cf-copy-address span").textContent = address;
+  let chosen = null,
+    busy = false,
+    problem = "";
   const projectNames = () => [
     "Marbio RAG",
     "HealthBridge AI",
@@ -129,33 +120,33 @@
       ),
     other: () => tr("Comment puis-je vous aider ?", "How can I help?"),
   };
-  const errors = {
-    failure: () =>
-      tr(
-        "Confirmation indisponible. Votre message a peut-être déjà été reçu. Le lien ci-dessous reprend votre message. Évitez de le renvoyer immédiatement.",
-        "No confirmation yet. Your message may already have arrived. The link below includes your original message. Please avoid sending it again right away.",
-      ),
-    activation: () =>
-      tr(
-        "Le service attend une confirmation de l’adresse de réception. Utilisez votre messagerie pour cet envoi.",
-        "The recipient’s address is awaiting confirmation. Please use your email app.",
-      ),
-    rate: () =>
-      tr(
-        "Trop de tentatives. Réessayez plus tard ou utilisez votre messagerie.",
-        "Too many requests. Try again later or use your email app.",
-      ),
+  const notices = {
+    offline: () => tr(
+      "Vous êtes hors ligne. Reconnectez-vous ou copiez votre message.",
+      "You’re offline. Reconnect or copy your message.",
+    ),
+    failed: () => tr(
+      "Le service a refusé l’envoi. Votre texte est conservé. Vous pouvez utiliser votre messagerie.",
+      "The service declined the message. Your text is still here. You can use your email instead.",
+    ),
+    uncertain: () => tr(
+      "Envoi non confirmé. Votre texte est conservé. Patientez avant de le renvoyer pour éviter un doublon.",
+      "Delivery is unconfirmed. Your text is still here. Wait before resending to avoid a duplicate.",
+    ),
+    rate: () => tr(
+      "Trop de tentatives. Réessayez plus tard ou utilisez votre messagerie.",
+      "Too many requests. Try again later or use your email instead.",
+    ),
+    recent: () => tr(
+      "Ce message a déjà été accepté par le service d’envoi.",
+      "The mail service already accepted this message.",
+    ),
   };
-  let chosen = null,
-    busy = false,
-    problem = "";
   const want = $("#want-time"),
     day = $("#day"),
     hour = $("#hour"),
     tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // Keep identical messages from being sent twice while a slow response is pending.
   const recent = new Map();
-  let latestRequest = 0;
   const dateISO = (d) =>
     [
       d.getFullYear(),
@@ -182,24 +173,20 @@
             "What would you like to know about this project?",
           );
     $("#meter").textContent = message.value.length + " / 3000";
-    pending.hidden = !busy && !delayed;
-    if (busy || delayed) {
-      pending.textContent = delayed
-        ? tr("Pas encore de confirmation. Vous pouvez continuer votre visite sans renvoyer le message.", "No confirmation yet. You can keep browsing without resending.")
-        : tr("Envoi en arrière-plan…", "Sending in the background…");
+    send.hidden = !canSend;
+    send.disabled = !canSend || busy;
+    send.querySelector("span").textContent = busy
+      ? tr("Envoi en cours…", "Sending…")
+      : tr("Envoyer le message", "Send message");
+    status.hidden = !problem;
+    status.textContent = problem ? notices[problem]() : "";
+    if (!canSend) {
+      $(".privacy").textContent = tr(
+        "L’envoi se fait depuis votre messagerie. Évitez les informations confidentielles.",
+        "Send the draft from your email account. Please leave out confidential information.",
+      );
     }
-    $("#cf-direct").textContent = tr("Ouvrir un brouillon dans ma messagerie", "Open a draft in my email app");
-    $("#cf-direct-note").textContent = tr(
-      "Envoyez le message depuis votre messagerie, sans passer par FormSubmit.",
-      "Send it yourself from your email app without going through FormSubmit.",
-    );
-    $("#cf-direct").disabled = busy;
-    send.disabled = busy;
-    send.hidden = busy;
-    send.querySelector("span").textContent = tr("Envoyer le message", "Send message");
-    failure.hidden = !problem;
-    if (problem) failure.querySelector("p").textContent = errors[problem]();
-    else fallback.removeAttribute("href");
+    if (draft.open) refreshDraft();
   }
   function validate(el) {
     const v = el.value.trim();
@@ -212,10 +199,17 @@
     el.setAttribute("aria-invalid", String(!!error));
     return !error;
   }
+  function clearCopy() {
+    copyStatus.textContent = "";
+    manual.value = "";
+    manual.hidden = true;
+    $("#cf-app-help").hidden = true;
+  }
   function writeAgain() {
     success.hidden = true;
     form.hidden = false;
     problem = "";
+    clearCopy();
     update();
   }
   cards.forEach((card, i) => {
@@ -226,14 +220,13 @@
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span></span>';
     card.querySelector(".p-body").append(link);
     link.onclick = () => {
-      if (busy || delayed) draftChanged = true;
       chosen = i;
       form.elements.topic.value = "project";
       writeAgain();
     };
   });
   context.querySelector("button").onclick = () => {
-    if (busy || delayed) draftChanged = true;
+    clearCopy();
     chosen = null;
     problem = "";
     update();
@@ -244,30 +237,101 @@
     fields[0].focus();
   };
   form.addEventListener("input", (e) => {
-    if (busy || delayed) draftChanged = true;
     problem = "";
-    document.getElementById("time-error").textContent = "";
+    clearCopy();
+    $("#time-error").textContent = "";
     if (e.target.name === "topic" && e.target.value !== "project") chosen = null;
     if (e.target.getAttribute("aria-invalid") === "true") validate(e.target);
     update();
   });
+
+  function validSlot() {
+    return day.value && hour.value && slot().getTime() > Date.now() &&
+      slot().getHours() === Number(hour.value.slice(0, 2));
+  }
+
+  // Both routes use the same subject, project and local/Moroccan interview times.
+  function readMessage() {
+    const [name, email, note] = fields.map((el) => el.value.trim());
+    const topic = $(".topics input:checked + span").textContent;
+    const project = chosen === null ? "" : projectNames()[chosen];
+    const subject = ["Portfolio", topic, project, name].filter(Boolean).join(" · ").replace(/[\r\n]/g, " ");
+    const time = want.checked && validSlot()
+      ? tr("Créneau proposé", "Proposed time") + " · " + day.value + " " + hour.value +
+        " (" + tz + ")\nMohammedia · " +
+        new Intl.DateTimeFormat(tr("fr-FR", "en-GB"), {
+          timeZone: "Africa/Casablanca", dateStyle: "long", timeStyle: "short",
+        }).format(slot())
+      : "";
+    const body = [note, time].filter(Boolean).join("\n\n");
+    const signature = JSON.stringify([name, email, note, form.elements.topic.value, chosen,
+      want.checked ? [day.value, hour.value] : null]);
+    return { name, email, topic, project, subject, body, signature };
+  }
+
+  function draftBody({ body, name, email }) {
+    return [body, [name, email].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
+  }
+
+  function refreshDraft() {
+    const data = readMessage();
+    const text = draftBody(data);
+    const subject = encodeURIComponent(data.subject);
+    const body = "&body=" + encodeURIComponent(text.replace(/\r?\n/g, "\r\n"));
+    const recipient = encodeURIComponent(address);
+    const links = [
+      [$("#cf-gmail"), "https://mail.google.com/mail/?view=cm&fs=1&to=" + recipient + "&su=" + subject],
+      [$("#cf-outlook"), "https://outlook.live.com/mail/0/deeplink/compose?to=" + recipient + "&subject=" + subject],
+      [$("#cf-mailto"), "mailto:" + address + "?subject=" + subject],
+    ];
+    // Some mail clients truncate long URLs. Keep the full message available for copying.
+    const long = links.some(([, url]) => url.length + body.length > 1900);
+    for (const [link, url] of links) link.href = long ? url : url + body;
+    $("#cf-long").hidden = !long;
+    $("#cf-slot-note").hidden = !want.checked || validSlot();
+    $("#cf-copy-text").hidden = !text;
+  }
+  draft.addEventListener("toggle", () => {
+    if (draft.open) refreshDraft();
+    else clearCopy();
+  });
+  $("#cf-mailto").onclick = () => { $("#cf-app-help").hidden = false; };
+
+  async function copy(text, confirmation) {
+    clearCopy();
+    try {
+      await navigator.clipboard.writeText(text);
+      copyStatus.textContent = confirmation;
+    } catch {
+      manual.hidden = false;
+      manual.value = text;
+      manual.focus();
+      manual.select();
+      copyStatus.textContent = tr("Texte sélectionné. Utilisez la commande Copier.", "Text selected. Use Copy.");
+    }
+  }
+  $("#cf-copy-address").onclick = () => copy(address, t("toast.copied"));
+  $("#cf-copy-text").onclick = () =>
+    copy(draftBody(readMessage()), tr("Message copié.", "Message copied."));
+
+  function showProblem(kind) {
+    problem = kind;
+    draft.open = true;
+    update();
+    const rect = status.getBoundingClientRect();
+    if (rect.top >= innerHeight || rect.bottom <= 0)
+      showToast(tr("Vérifiez le statut dans Contact.", "Check the status in Contact."));
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (busy || form.elements._honey.value) return;
+    if (!canSend || busy || form.elements.botcheck.checked) return;
     const invalid = fields.filter((el) => !validate(el));
     if (invalid.length) {
       invalid[0].focus();
       return;
     }
-    const [name, email, note] = fields.map((el) => el.value.trim());
-    if (
-      want.checked &&
-      (!day.value ||
-        !hour.value ||
-        !Number.isFinite(slot().getTime()) ||
-        slot().getTime() <= Date.now() ||
-        slot().getHours() !== Number(hour.value.slice(0, 2)))
-    ) {
+    if (want.checked && !validSlot()) {
       $("#time-error").textContent = tr(
         "Choisissez une date et une heure à venir.",
         "Choose a date and time in the future.",
@@ -275,141 +339,69 @@
       (!day.value || day.value < day.min ? day : hour).focus();
       return;
     }
-    const when = want.checked
-      ? "\n\n" +
-        tr("Créneau proposé", "Proposed time") +
-        " · " +
-        day.value +
-        " " +
-        hour.value +
-        " (" +
-        tz +
-        ")\nMohammedia · " +
-        new Intl.DateTimeFormat("fr-FR", {
-          timeZone: "Africa/Casablanca",
-          dateStyle: "long",
-          timeStyle: "short",
-        }).format(slot())
-      : "";
-    const body = note + when;
-    const topic = $(".topics input:checked + span").textContent;
-    const project = chosen === null ? "" : projectNames()[chosen];
-    const subject = ["Portfolio", topic, project, name]
-      .filter(Boolean)
-      .join(" · ")
-      .replace(/[\r\n]/g, " ");
-    const payload = {
-      name,
-      email,
-      message: body,
-      topic,
-      _subject: subject,
-      _template: "table",
-      _honey: "",
-    };
-    if (project) payload.project = project;
-    const alternate =
-      "mailto:" +
-      CONTACT_EMAIL +
-      "?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(body + "\n\n" + name + "\n" + email);
-    const signature = JSON.stringify([name, email, note, form.elements.topic.value, chosen, want.checked ? [day.value, hour.value] : null]);
-    for (const [key, expiry] of recent) {
-      if (expiry <= Date.now()) recent.delete(key);
+    if (!navigator.onLine) return showProblem("offline");
+    const { name, email, topic, project, subject, body, signature } = readMessage();
+    for (const [key, record] of recent) {
+      if (record.until <= Date.now()) recent.delete(key);
     }
-    if (recent.has(signature) && !(problem && e.submitter?.id === "cf-direct")) {
-      showToast(
-        tr(
-          "Tentative récente. Patientez avant de réessayer.",
-          "Recent attempt. Please wait before retrying.",
-        ),
-      );
-      return;
-    }
-    if (e.submitter?.id === "cf-direct") {
-      // Opening a local draft does not confirm delivery or submit to FormSubmit.
-      location.href = alternate;
-      return;
-    }
-    const requestId = ++latestRequest;
-    const remember = (duration) => {
-      const until = Date.now() + duration;
-      recent.set(signature, until);
-      setTimeout(() => {
-        if (recent.get(signature) === until) recent.delete(signature);
-      }, duration);
-    };
-    remember(95000);
-    const controller = new AbortController(),
-      timer = setTimeout(() => controller.abort(), 90000);
-    const slow = setTimeout(() => {
-      if (requestId !== latestRequest) return;
-      busy = false;
-      delayed = true;
-      update();
-    }, 1500);
+    if (recent.has(signature)) return showProblem(recent.get(signature).kind);
+    const payload = new FormData(form);
+    payload.set("name", name);
+    payload.set("email", email);
+    payload.set("subject", subject);
+    payload.set("topic", topic);
+    payload.set("message", body);
+    if (project) payload.set("project", project);
+
     busy = true;
-    draftChanged = delayed = false;
     problem = "";
     update();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(FORM_ENDPOINT, {
+      const response = await fetch(form.action, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-        keepalive: true,
+        headers: { Accept: "application/json" },
+        body: payload,
         signal: controller.signal,
+        redirect: "error",
       });
-      if (requestId !== latestRequest) return;
-      if (response.status === 429) {
-        problem = "rate";
-        return;
-      }
+      if (response.status === 429) return showProblem("rate");
+      if (response.status >= 400 && response.status < 500) return showProblem("failed");
       const json = await response.json();
-      if (requestId !== latestRequest) return;
-      if (response.status === 409) {
-        problem = "failure";
+      if (json.success === false) return showProblem("failed");
+      if (!response.ok || json.success !== true) throw new Error("Unconfirmed submission");
+      recent.set(signature, { kind: "recent", until: Date.now() + 300000 });
+      // A response to an earlier draft must never erase edits made during the request.
+      if (signature !== readMessage().signature) {
+        showToast(tr("Message précédent accepté. Vos modifications sont conservées.",
+          "Previous message accepted. Your edits are still here."));
         return;
       }
-      if (/activat|confirm your email/i.test(String(json.message))) {
-        problem = "activation";
-        return;
-      }
-      if (!response.ok || !(json.success === true || json.success === "true")) throw new Error();
-      remember(300000);
-      // Never erase changes made while the first request was in flight.
-      if (!draftChanged) {
-        form.reset();
-        chosen = null;
-        form.hidden = true;
-        success.hidden = false;
-      }
-      const rect = (draftChanged ? pending : success).getBoundingClientRect();
-      if (draftChanged || rect.top >= innerHeight || rect.bottom <= 0) {
+      const inForm = form.contains(document.activeElement);
+      form.reset();
+      draft.open = false;
+      clearCopy();
+      chosen = null;
+      refreshDraft();
+      form.hidden = true;
+      success.hidden = false;
+      if (inForm) success.focus({ preventScroll: true });
+      const rect = success.getBoundingClientRect();
+      if (rect.top >= innerHeight || rect.bottom <= 0)
         showToast(tr("Message accepté par le service d’envoi.", "Message accepted by the mail service."));
-      }
     } catch {
-      if (requestId !== latestRequest) return;
-      remember(60000);
-      problem = "failure";
+      recent.set(signature, { kind: "uncertain", until: Date.now() + 30000 });
+      showProblem("uncertain");
     } finally {
       clearTimeout(timer);
-      clearTimeout(slow);
-      if (requestId !== latestRequest) return;
-      busy = delayed = false;
+      busy = false;
       update();
-      if (problem) {
-        fallback.href = alternate;
-        const rect = failure.getBoundingClientRect();
-        if (rect.top >= innerHeight || rect.bottom <= 0) {
-          showToast(tr("Vérifiez le statut dans Contact.", "Check the status in Contact."));
-        }
-      }
     }
   });
+  if (!canSend) draft.open = true;
   function language() {
+    clearCopy();
     list(".project-chat span").forEach(
       (el) => (el.textContent = tr("Échanger sur ce projet", "Discuss this project")),
     );

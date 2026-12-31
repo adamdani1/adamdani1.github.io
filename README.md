@@ -46,7 +46,8 @@ Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | Structure des rubriques et textes anglais | `index.html` |
 | Traductions et textes animés | `js/translations.js` |
-| Certificats, chemins des CV et adresse du formulaire | `js/config.js` |
+| Certificats, chemins des CV et adresse des brouillons | `js/config.js` |
+| Identifiant public Web3Forms pour l’envoi direct | Champ `access_key` de `index.html` |
 | Carrousel et fiches de certifications | `js/certificates.js` et `assets/certificates/` |
 | Navigation, projets et formulaire | `js/interactions.js` |
 | Réponses d’Ask Adam | `js/knowledge.js` |
@@ -61,7 +62,13 @@ Pour remplacer un CV, mettre à jour le PDF et son aperçu dans `assets/images/`
 
 GitHub Pages publie la branche `main` depuis la racine. Avant une mise à jour, vérifier les deux langues, les thèmes clair et sombre, les liens des CV et l’affichage mobile.
 
-Le formulaire utilise FormSubmit. Un changement de domaine peut nécessiter une validation par e-mail. Aucun secret ne doit être ajouté au code du site.
+## Formulaire de contact
+
+Le bouton « Envoyer le message » transmet le formulaire à [Web3Forms](https://docs.web3forms.com/getting-started/installation). Le champ `access_key` contient l’identifiant public du formulaire. Ne jamais y placer un mot de passe ou un jeton privé. Pour changer de destinataire, modifier aussi la configuration dans Web3Forms. L’écran de remerciement indique que le service a accepté le message. Vérifier la réception dans la boîte de destination après un changement de configuration.
+
+« Préparer un e-mail » permet d’ouvrir un brouillon dans Gmail, Outlook ou l’application de messagerie de l’appareil. Le visiteur peut y relire et envoyer lui-même son message. Pour les textes longs, le bouton « Copier le message » permet de transférer le texte intégral. En cas de panne, les champs restent disponibles tant que la page est ouverte.
+
+L’ouverture locale en `file://` ou l’absence d’identifiant active uniquement les brouillons. Pour tester l’envoi réel, utiliser le site publié avec un message de test identifiable.
 
 </details>
 

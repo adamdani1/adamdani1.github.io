@@ -2,10 +2,7 @@
    CONFIG — à modifier facilement
    ════════════════════════════════════════════════════════════ */
 var CONTACT_EMAIL = "1adamdanipro@gmail.com";
-/* Les messages du formulaire sont envoyés dans ta boîte mail via FormSubmit.co (gratuit, sans compte). */
-var FORM_ENDPOINT = window.portfolioServer
-  ? "/api/contact"
-  : "https://formsubmit.co/ajax/" + CONTACT_EMAIL;
+/* La clé publique du formulaire Web3Forms se trouve dans index.html (access_key). */
 
 /* CERTIFICATIONS — pour ajouter un certificat :
    1) dépose une image 4:3 (nom.jpg) dans assets/certificates/

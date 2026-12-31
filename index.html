@@ -33,7 +33,7 @@
   <noscript><style>.reveal,.fade,.photo-frame{opacity:1!important;transform:none!important}</style></noscript>
 
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/details.css?v=contact4">
+  <link rel="stylesheet" href="css/details.css?v=contact5">
 <link rel="stylesheet" href="css/lab.css">
 </head>
 <body>
@@ -553,7 +553,9 @@
               <path d="m60 21 58-19-41 27Z" fill="#7296ff"/></g>
             </svg>
           </div>
-          <form id="contact-form" class="contact-form" action="https://formsubmit.co/1adamdanipro@gmail.com" method="post" novalidate>
+          <form id="contact-form" class="contact-form" action="https://api.web3forms.com/submit" method="post">
+            <input type="hidden" name="access_key" value="65a627c5-b480-4533-8082-2ca184e7501a">
+            <input type="hidden" name="subject" value="Portfolio · Adam Dani">
             <fieldset class="topics">
               <legend data-i18n="form.topic">Subject</legend>
               <label><input type="radio" name="topic" value="intern"><span data-i18n="form.intern">Internship</span></label>
@@ -589,18 +591,40 @@
               <textarea id="cf-msg" name="message" rows="5" maxlength="3000" placeholder="Tell me about your project…" required aria-describedby="cf-msg-error"></textarea>
               <small id="cf-msg-error"></small>
             </div>
-            <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="submit" class="btn-submit" id="cf-btn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10l7.5 3.5L14 21l7-18ZM10.5 13.5 21 3"/></svg>
               <span data-i18n="form.send">Send message</span>
             </button>
-            <button id="cf-direct" type="submit" aria-describedby="cf-direct-note">Open a draft in my email app</button>
-            <small id="cf-direct-note">Send it yourself from your email app without going through FormSubmit.</small>
-            <div id="cf-fail" class="form-error" role="alert" hidden>
-              <p></p>
-              <a id="email-fallback" data-i18n="form.alt">Open my email app</a>
-            </div>
-            <p class="privacy" data-i18n="form.privacy">Your message will be forwarded to me by email. Please leave out confidential information.</p>
+            <p id="cf-status" role="status" hidden></p>
+            <details id="cf-draft">
+              <summary id="cf-direct">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+                <span data-i18n="form.draft">Open an email draft</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="draft-options">
+                <p data-i18n="form.draftHelp">Choose where to open your draft. Review it and press Send there.</p>
+                <p id="cf-long" data-i18n="form.long" hidden>Long message. Select “Copy message” first, then paste it into your draft.</p>
+                <p id="cf-slot-note" data-i18n="form.slotNote" hidden>Choose a future date and time to include the interview in your draft.</p>
+                <div class="draft-links">
+                  <a id="cf-gmail" target="_blank" rel="noopener noreferrer" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=1adamdanipro@gmail.com">Gmail</a>
+                  <a id="cf-outlook" target="_blank" rel="noopener noreferrer" href="https://outlook.live.com/mail/0/deeplink/compose?to=1adamdanipro@gmail.com">Outlook</a>
+                  <a id="cf-mailto" href="mailto:1adamdanipro@gmail.com" data-i18n="form.app">Mail app</a>
+                </div>
+                <p id="cf-app-help" role="status" data-i18n="form.appHelp" hidden>If nothing opens, try Gmail or Outlook, or copy the message and address.</p>
+                <div class="draft-copy">
+                  <button type="button" id="cf-copy-address" data-i18n-attr="title:form.copyAddress" title="Copy address">
+                    <span>1adamdanipro@gmail.com</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>
+                  </button>
+                  <button type="button" id="cf-copy-text" data-i18n="form.copy">Copy message</button>
+                </div>
+                <textarea id="cf-manual" rows="4" readonly hidden aria-label="Text to copy" data-i18n-attr="aria-label:form.copyText"></textarea>
+                <p id="cf-copy-status" role="status"></p>
+              </div>
+            </details>
+            <p class="privacy" data-i18n="form.privacy">Web3Forms forwards your message to me. Please leave out confidential information.</p>
           </form>
           <div id="cf-success" role="status" tabindex="-1" hidden>
             <svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="21"/><path d="m13 24 8 8 15-16"/></svg>
@@ -657,11 +681,11 @@
   </div>
 </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/translations.js"></script>
+  <script src="js/config.js?v=contact5"></script>
+  <script src="js/translations.js?v=contact5"></script>
   <script src="js/certificates.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/interactions.js?v=contact4"></script>
+  <script src="js/interactions.js?v=contact5"></script>
   <script src="js/depth.js"></script>
   <script src="js/knowledge.js"></script>
   <script src="js/metrics.js"></script>
