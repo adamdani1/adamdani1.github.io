@@ -315,7 +315,6 @@ html:has(dialog[open]) {
 }
 .lab-experiment p,
 .project-note p,
-.privacy,
 .watch p {
   color: var(--color-muted);
 }

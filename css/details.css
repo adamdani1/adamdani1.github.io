@@ -528,19 +528,11 @@
 .form-group small:empty {
   display: none;
 }
-#meter,
-.privacy {
+#meter {
   font-size: 12.5px;
   color: var(--color-muted);
   line-height: 1.5;
-}
-#meter {
   font-variant-numeric: tabular-nums;
-}
-.privacy {
-  text-align: center;
-  margin-top: -5px;
-  text-wrap: balance;
 }
 #cf-btn {
   min-height: 50px;

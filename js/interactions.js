@@ -180,12 +180,6 @@
       : tr("Envoyer le message", "Send message");
     status.hidden = !problem;
     status.textContent = problem ? notices[problem]() : "";
-    if (!canSend) {
-      $(".privacy").textContent = tr(
-        "L’envoi se fait depuis votre messagerie. Évitez les informations confidentielles.",
-        "Send the draft from your email account. Please leave out confidential information.",
-      );
-    }
     if (draft.open) refreshDraft();
   }
   function validate(el) {

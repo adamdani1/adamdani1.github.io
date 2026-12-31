@@ -25,7 +25,6 @@ var FR = {
   "form.copyAddress": "Copier l’adresse",
   "form.copy": "Copier le message",
   "form.copyText": "Texte à copier",
-  "form.privacy": "Web3Forms me transmet votre message. Évitez les informations confidentielles.",
   "form.again": "Écrire un autre message",
   "form.remove": "Retirer le projet",
   "form.sent": "Merci pour votre message !",
