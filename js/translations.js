@@ -241,9 +241,9 @@ var FR = {
   "foot.connect": "Me retrouver",
   "foot.top": "Haut de page",
 
-  "meta.title": "Adam Dani | Élève ingénieur — Digital & IA",
+  "meta.title": "Adam Dani | Portfolio en IA, développement web et embarqué",
   "meta.desc":
-    "Portfolio d’Adam Dani — élève ingénieur en Digital et IA à SUPTECH Santé. IA générative, systèmes RAG, machine learning, développement web et systèmes embarqués.",
+    "Découvrez les projets en IA, web et systèmes embarqués d’Adam Dani, élève ingénieur à SUPTECH Santé à Mohammedia, au Maroc. Consultez son parcours et son CV.",
   "meta.ogtitle": "Adam Dani — Digital & IA",
   "meta.ogdesc":
     "IA, développement web et systèmes embarqués dans tous les secteurs, avec des connaissances en santé.",
@@ -252,9 +252,9 @@ var FR = {
   "mail.subject": "Contact portfolio — ",
 };
 var EN_JS = {
-  "meta.title": "Adam Dani | Engineering Student — Digital & AI",
+  "meta.title": "Adam Dani | AI, Web Development & Embedded Systems Portfolio",
   "meta.desc":
-    "Portfolio of Adam Dani — Digital & AI engineering student at SUPTECH Santé, with a background in healthcare. Generative AI, RAG systems, machine learning, web development and embedded systems.",
+    "Explore AI, web and embedded systems projects by Adam Dani, an engineering student at SUPTECH Santé in Mohammedia, Morocco. View his experience and CV.",
   "meta.ogtitle": "Adam Dani — Digital & AI",
   "meta.ogdesc":
     "AI, web development and embedded systems across industries, with a background in healthcare.",
