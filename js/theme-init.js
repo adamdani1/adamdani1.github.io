@@ -9,5 +9,9 @@
   var nav = (navigator.language || "en").toLowerCase();
   var de = document.documentElement;
   de.dataset.theme = t || (d ? "dark" : "light");
-  de.dataset.lang = l === "fr" || l === "en" ? l : nav.indexOf("fr") === 0 ? "fr" : "en";
+  var languages = ["en", "fr", "es", "ar"];
+  var browser = nav.split("-")[0];
+  var lang = languages.includes(l) ? l : languages.includes(browser) ? browser : "en";
+  de.dataset.lang = de.lang = lang;
+  de.dir = lang === "ar" ? "rtl" : "ltr";
 })();

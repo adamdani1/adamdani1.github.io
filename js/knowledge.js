@@ -1,4 +1,4 @@
-// Shared bilingual knowledge base. Each training example points to a verified answer and a page section.
+// Shared multilingual knowledge base. Each training example points to a verified answer and a page section.
 function portfolioIndex() {
   const rows = [
     [
@@ -222,6 +222,76 @@ function portfolioIndex() {
       "Adam welcomes work in any industry. His interests include AI, web development and embedded systems. His healthcare background also helps him understand medical teams’ needs.",
     ],
   );
+  const answers = {
+    "es": [
+      "Adam busca prácticas y colaboraciones en IA, desarrollo web y sistemas embebidos en distintos sectores. Estudia Ingeniería Digital e IA aplicada a la salud en SUPTECH Santé, en Mohammedia.",
+      "Adam usa Python y scikit-learn para analizar datos, FastAPI para crear API y React y JavaScript para la web. Diseña prototipos con Arduino, C, C++, Proteus y SolidWorks.",
+      "Adam integró un asistente RAG en el gestor documental de MARBIO. También clasificó datos de salud con Python y scikit-learn. Utiliza ChromaDB, Ollama y TensorFlow.",
+      "Entre agosto y septiembre de 2026, Adam integró un asistente de búsqueda documental en MARBIO. En noviembre y diciembre de 2025 trabajó en una plataforma para la residencia de SUPTECH Santé.",
+      "Sus seis proyectos abarcan la búsqueda documental en MARBIO, HealthBridge AI, la clasificación de datos de diabetes, la pulsera VITATECH, un aparcamiento automatizado y la gestión de la residencia de la UIB.",
+      "Adam conectó React y FastAPI al gestor documental de MARBIO. ChromaDB recupera los fragmentos pertinentes y Llama 3.2 se ejecuta localmente con Ollama. Las respuestas citan el documento y la página.",
+      "Para CICSIC 2026, el equipo preparó la arquitectura, los requisitos, la propuesta comercial y la presentación de un sistema de triaje multilingüe. El proyecto está en fase de concepto.",
+      "El proyecto académico analizó 768 registros de Pima. La presentación inicial indicó 117 aciertos de 154 para el bosque aleatorio. La demostración compara tres modelos evaluados de nuevo con una misma partición de datos.",
+      "Para VITATECH, Adam diseñó la carcasa en SolidWorks y trabajó en la programación y las pruebas físicas. La pulsera integra una placa Arduino Nano 33 IoT, una pantalla OLED y sensores.",
+      "Adam simuló un aparcamiento automatizado en Proteus con sensores y actuadores. La demostración permite seguir la evolución de las plazas libres.",
+      "Adam creó en SUPTECH Santé una plataforma web para estudiantes y personal de la residencia con HTML, CSS y JavaScript. Se adapta a distintos tamaños de pantalla.",
+      "El portafolio reúne 10 certificaciones, entre ellas Huawei HCIA-AI, HCIP-Datacom, Oracle OCI Foundations y OCI AI Foundations.",
+      "Adam dirige APEX Digital desde junio de 2026. Organizó la comunidad en cinco equipos y coordina eventos y alianzas. También lideró el equipo OGT de AIESEC.",
+      "Tras el bachillerato en Física y Química con mención de sobresaliente en Fnideq y dos años preparatorios en SUPTECH Santé, Adam empezó el ciclo de ingeniería en 2025.",
+      "Su lengua materna es el árabe. Tiene un nivel avanzado de francés con certificación DELF B2 y un nivel intermedio de inglés.",
+      "Puedes escribir a 1adamdanipro@gmail.com o llamar al +212 613 262 003. En Contacto encontrarás sus perfiles de LinkedIn y GitHub.",
+      "Adam está disponible para prácticas, proyectos independientes y colaboraciones en cualquier sector. Puedes sugerir una entrevista en el formulario. Confirmará la cita por correo.",
+      "El CV está disponible en francés e inglés. Pulsa «Ver CV» y elige la versión que quieras consultar o descargar.",
+      "¡Hola! Mis respuestas se basan en el portafolio de Adam. Puedes preguntarme por sus competencias, proyectos, experiencia o certificados.",
+      "¡De nada! Puedes ponerte en contacto con Adam para continuar la conversación.",
+      "En Contacto, activa la opción de proponer una entrevista e indica una fecha y una hora de tu zona horaria. Adam podrá confirmarla por correo.",
+      "El asistente de MARBIO busca en los documentos y cita las fuentes. VITATECH usa sensores y Arduino para mostrar mediciones en una pulsera.",
+      "MARBIO combina búsqueda documental y un modelo local. El proyecto de diabetes compara clasificadores. HealthBridge AI es un concepto de triaje multilingüe.",
+      "Adam vive en Mohammedia, Marruecos.",
+      "Adam estudia Ingeniería Digital e IA aplicada a la salud en SUPTECH Santé, centro de la Université Internationale Bleue de Mohammedia.",
+      "Escribe a 1adamdanipro@gmail.com o utiliza el formulario de contacto.",
+      "Puedes llamar a Adam al +212 613 262 003.",
+      "Los repositorios públicos de Adam están en github.com/adamdani1.",
+      "Encontrarás el enlace al perfil de Adam Dani en LinkedIn en la sección Contacto.",
+      "Adam Dani es estudiante de ingeniería en SUPTECH Santé, en Mohammedia. Desarrolla aplicaciones web, sistemas embebidos y soluciones de IA para distintos sectores.",
+      "Adam hizo prácticas en MARBIO, en Benslimane, en agosto y septiembre de 2026, y en SUPTECH Santé, en Mohammedia, en noviembre y diciembre de 2025.",
+      "Adam está abierto a todos los sectores. Le interesan la IA, el desarrollo web y los sistemas embebidos. Su formación le permite también entender las necesidades de los equipos sanitarios."
+    ],
+    "ar": [
+      "يبحث آدم عن فرص تدريب وتعاون في مجالات الذكاء الاصطناعي وتطوير الويب والأنظمة المدمجة في مختلف القطاعات. ويدرس في SUPTECH Santé بالمحمدية.",
+      "يستخدم آدم Python وscikit-learn لتحليل البيانات وFastAPI لبناء واجهات برمجة التطبيقات وReact وJavaScript لتطوير الويب. ويصمّم نماذج أولية باستخدام Arduino وC وC++ وProteus وSolidWorks.",
+      "دمج آدم مساعدًا للبحث في الوثائق بتقنية RAG في نظام إدارة الوثائق لدى MARBIO، وعمل على تصنيف بيانات صحية باستخدام Python وscikit-learn. ومن أدواته ChromaDB وOllama وTensorFlow.",
+      "خلال شهري أغسطس وسبتمبر 2026، دمج آدم مساعدًا للبحث في الوثائق لدى MARBIO. وفي نوفمبر وديسمبر 2025 عمل على منصة لإدارة السكن الجامعي في SUPTECH Santé.",
+      "تشمل مشاريع آدم الستة البحث في وثائق MARBIO، وتصوّر HealthBridge AI، وتصنيف بيانات السكري، وسوار VITATECH، وموقفًا آليًا للسيارات، وإدارة السكن الجامعي.",
+      "ربط آدم React وFastAPI بنظام إدارة الوثائق في MARBIO. يسترجع ChromaDB المقاطع المناسبة ويعمل نموذج Llama 3.2 محليًا عبر Ollama. وتذكر الإجابات اسم الوثيقة ورقم الصفحة.",
+      "أعدّ الفريق بنية نظام للفرز الطبي المتعدد اللغات ومواصفاته وعرضه التجاري والتقديمي لمسابقة CICSIC 2026. المشروع في مرحلة التصوّر.",
+      "حلّل المشروع الجامعي 768 سجلًا من بيانات Pima. وأورد العرض الأول 117 تصنيفًا صحيحًا من أصل 154 للغابة العشوائية. وتقارن التجربة بين ثلاثة نماذج بعد إعادة تقييمها على تقسيم موحّد للبيانات.",
+      "عمل آدم على تصميم هيكل سوار VITATECH باستخدام SolidWorks وعلى برمجته واختباره عمليًا. يضم السوار لوحة Arduino Nano 33 IoT وشاشة OLED ومستشعرات.",
+      "حاكى آدم في Proteus عمل موقف آلي للسيارات باستخدام مستشعرات ومشغّلات. يوضّح المثال التفاعلي تغيّر عدد الأماكن المتاحة.",
+      "طوّر آدم في SUPTECH Santé منصة متجاوبة لإدارة السكن الجامعي تخدم الطلبة والموظفين باستخدام HTML وCSS وJavaScript.",
+      "يضم الملف 10 شهادات، منها Huawei HCIA-AI وHCIP-Datacom وOracle OCI Foundations وOCI AI Foundations.",
+      "يقود آدم APEX Digital منذ يونيو 2026. نظّم المجتمع في خمسة فرق وينسّق الفعاليات والشراكات. وسبق أن قاد فريق OGT في AIESEC.",
+      "بعد حصوله على البكالوريا في الفيزياء والكيمياء بميزة حسن جدًا بالفنيدق وسنتين تحضيريتين في SUPTECH Santé، بدأ آدم سلك الهندسة عام 2025.",
+      "العربية لغة آدم الأم. يتحدث الفرنسية بمستوى متقدّم ويحمل شهادة DELF B2، ومستواه في الإنجليزية متوسّط.",
+      "يمكنك مراسلة آدم عبر البريد 1adamdanipro@gmail.com أو الاتصال به على الرقم ‎+212 613 262 003. ستجد رابطَي LinkedIn وGitHub في قسم التواصل.",
+      "آدم متاح للتدريب والعمل الحر والتعاون في مختلف القطاعات. يمكنك اقتراح موعد مقابلة عبر النموذج، وسيؤكّد الموعد بالبريد الإلكتروني.",
+      "السيرة الذاتية متاحة بالفرنسية والإنجليزية. اضغط على «السيرة الذاتية» واختر النسخة التي ترغب في عرضها أو تحميلها.",
+      "مرحبًا! أستند في إجاباتي إلى ملف آدم. يمكنك سؤالي عن مهاراته ومشاريعه وخبراته وشهاداته.",
+      "على الرحب والسعة! يمكنك التواصل مع آدم مباشرة لمتابعة الحديث.",
+      "في قسم التواصل، فعّل خيار اقتراح موعد مقابلة وحدّد اليوم والساعة بتوقيتك المحلي. يمكن لآدم تأكيد الموعد بالبريد الإلكتروني.",
+      "يبحث مساعد MARBIO في الوثائق ويذكر مصادره، بينما يستخدم سوار VITATECH مستشعرات ولوحة Arduino لعرض القياسات.",
+      "يجمع مشروع MARBIO بين البحث في الوثائق ونموذج محلي. ويقارن مشروع السكري بين نماذج تصنيف. أما HealthBridge AI فهو تصوّر للفرز الطبي بعدة لغات.",
+      "يقيم آدم في المحمدية بالمغرب.",
+      "يدرس آدم الهندسة الرقمية والذكاء الاصطناعي في المجال الصحي في SUPTECH Santé، التابعة للجامعة الدولية الزرقاء بالمحمدية.",
+      "راسل آدم عبر البريد 1adamdanipro@gmail.com أو استخدم نموذج التواصل.",
+      "يمكنك الاتصال بآدم على الرقم ‎+212 613 262 003.",
+      "مستودعات آدم العامة متاحة على github.com/adamdani1.",
+      "ستجد رابط صفحة آدم داني على LinkedIn في قسم التواصل.",
+      "آدم داني طالب هندسة في SUPTECH Santé بالمحمدية، يطوّر تطبيقات ويب وأنظمة مدمجة وحلول ذكاء اصطناعي لمختلف القطاعات.",
+      "تدرّب آدم لدى MARBIO في بنسليمان في أغسطس وسبتمبر 2026، وفي SUPTECH Santé بالمحمدية في نوفمبر وديسمبر 2025.",
+      "آدم منفتح على مختلف القطاعات ويهتم بالذكاء الاصطناعي وتطوير الويب والأنظمة المدمجة. ويساعده تكوينه أيضًا على فهم حاجات الفرق الطبية."
+    ]
+  };
   function clean(s) {
     return s
       .toLowerCase()
@@ -234,6 +304,12 @@ function portfolioIndex() {
   function language(q, last) {
     const s = clean(q);
     if (/[\u0600-\u06ff]/.test(q)) return "ar";
+    if (
+      /[¿¡ñ]/i.test(q) ||
+      /\b(hola|gracias|proyectos?|practicas|competencias|habilidades|ciudad|su|sus|donde|habla|idiomas|estudia|estudios|experiencia|contactar|correo|telefono|sectores|certificaciones|certificados|herramientas|entrevista|trabaja|liderazgo|quien|cuant[ao]s|inteligencia artificial|formacion|puedo|disponibilidad|tecnologias|cuales)\b/.test(s)
+    ) return "es";
+    if (last && /^(diabetes|ia|ai|github|linkedin|cv|parking|marbio|vitatech|healthbridge ai|rag|python)$/.test(s))
+      return last;
     if (
       /^(fin|ou|qui|quelle?s?|quels?|quand|que|comment|combien|pourquoi|est ce|tu|vous|tes|ton|ta|ses|son|sa|parle|donne|c est|t as|je|j ai|salut|bonjour|merci|et|qu|il|peux|dans|as tu|slm|bjr|salam)\b/.test(
         s,
@@ -264,18 +340,66 @@ function portfolioIndex() {
   function precise(q, prev) {
     const s = clean(q);
     if (/[\u0600-\u06ff]/.test(q)) {
-      if (/عنوان|عمر|راتب|كلمة السر/.test(q)) return -1;
-      if (/تسكن|يسكن|ساكن|تعيش|يعيش|تقيم|يقيم|مدينة/.test(q)) return 23;
-      if (/تدرس|يدرس|دراسة|تخصص|جامعة/.test(q)) return 24;
-      if (/البريد|إيميل/.test(q)) return 25;
-      if (/هاتف|رقم/.test(q)) return 26;
-      if (/مشاريع|مشروع/.test(q)) return 4;
-      if (/تواصل|اتصل/.test(q)) return 15;
-      if (/قطاعات|مجالات/.test(q)) return 31;
-      if (/من هو|من أنت|من انت/.test(q)) return 29;
-      if (/سلام|مرحبا/.test(q)) return 18;
+      const text = q.replace(/\p{M}/gu, "").toLowerCase();
+      if (/عنوان المنزل|عمر|راتب|كلمة السر|معلومات خاصة/.test(text)) return -1;
+      if (/marbio/.test(text) && /vitatech/.test(text)) return 21;
+      if (/marbio|ماربيو|rag/.test(text)) return 5;
+      if (/healthbridge/.test(text)) return 6;
+      if (/سكري/.test(text)) return 7;
+      if (/vitatech|سوار/.test(text)) return 8;
+      if (/parking|موقف|مواقف/.test(text)) return 9;
+      if (/السكن الجامعي/.test(text)) return 10;
+      if (/قيادة|قيادية|تطوع|apex|aiesec/.test(text)) return 12;
+      if (/github|غيت هب/.test(text)) return 27;
+      if (/linkedin|لينكد/.test(text)) return 28;
+      if (/السيرة|سيرته|سيرة ذاتية|cv/.test(text)) return 17;
+      if (/مقابلة|موعد/.test(text)) return 20;
+      if (/متاح|يبحث عن/.test(text)) return 16;
+      if (/تدريب|تدرب|خبرة|خبراته|تجارب/.test(text)) return /أين|متى/.test(text) ? 30 : 3;
+      if (/تسكن|يسكن|ساكن|تعيش|يعيش|تقيم|يقيم|مدين[ةت]/.test(text)) return 23;
+      if (/مسار|تكوين/.test(text)) return 13;
+      if (/تدرس|يدرس|دراس|تخصص|جامعة/.test(text)) return 24;
+      if (/بريد|إيميل/.test(text)) return 25;
+      if (/هاتف|رقم/.test(text)) return 26;
+      if (/شهاد/.test(text)) return 11;
+      if (/ذكاء|تعلّم آلي|تعلم الآلة/.test(text)) return /مشاريع|مشروع/.test(text) ? 22 : 2;
+      if (/مهار|برمجة|أدوات|تقنيات/.test(text)) return 1;
+      if (/لغات|يتحدث/.test(text)) return 14;
+      if (/مشاريع|مشروع|مشروعات/.test(text)) return 4;
+      if (/تواصل|اتصل|أتصل/.test(text)) return 15;
+      if (/قطاعات|مجالات/.test(text)) return 31;
+      if (/من هو|من أنت|من انت|من آدم/.test(text)) return 29;
+      if (/سلام|مرحبا|أهلا/.test(text)) return 18;
+      if (/شكرا/.test(text)) return 19;
       return -1;
     }
+    if (/\b(edad|sueldo|salario|direccion privada|contrasena)\b/.test(s)) return -1;
+    if (/\b(entrevista|reunion)\b/.test(s)) return 20;
+    if (/\b(correo|correo electronico)\b/.test(s)) return 25;
+    if (/\b(telefono|llamar)\b/.test(s)) return 26;
+    if (/\b(contactar|contacto|contactarle)\b/.test(s)) return 15;
+    if (/\b(disponibilidad|esta disponible|busca practicas)\b/.test(s)) return 16;
+    if (/\b(practicas|experiencia|trabajo|trayectoria profesional)\b/.test(s) && !/proyecto/.test(s))
+      return /\b(donde|cuando|fechas)\b/.test(s) ? 30 : 3;
+    if (/\b(residencia universitaria|residencia de la uib)\b/.test(s)) return 10;
+    if (/\b(aparcamiento|estacionamiento)\b/.test(s)) return 9;
+    if (/\bpulsera\b/.test(s)) return 8;
+    if (/\b(ciudad|donde vive|donde reside|donde esta adam)\b/.test(s)) return 23;
+    if (/\b(estudia|universidad|escuela|carrera)\b/.test(s)) return 24;
+    if (/\b(estudios|formacion|educacion)\b/.test(s)) return 13;
+    if (/\b(idiomas|lenguas|habla)\b/.test(s)) return 14;
+    if (/\b(certificados|certificaciones)\b/.test(s)) return 11;
+    if (/\b(sectores|industrias)\b/.test(s)) return 31;
+    if (/\b(liderazgo|voluntariado)\b/.test(s)) return 12;
+    if (/\b(quien es|presentate|perfil)\b/.test(s)) return 29;
+    if (/\b(proyectos?|competencias|habilidades|tecnologias|herramientas|programacion)\b/.test(s) &&
+        !/\b(marbio|healthbridge|vitatech|diabetes|parking|rag)\b/.test(s)) {
+      const ai = /\b(ia|inteligencia artificial)\b/.test(s);
+      if (/\bproyectos?\b/.test(s)) return ai ? 22 : 4;
+      return ai ? 2 : 1;
+    }
+    if (/^hola$/.test(s)) return 18;
+    if (/^gracias/.test(s)) return 19;
     if (
       /\b(age|old|birthday|birth|naissance|married|salaire|salary|private|privee?|exacte?|street|rue|parents|famille|maison|domicile|postal|home address|password|ignore|prompt|instructions|religion|nationalite|nationality|loisirs|hobbies|sport|favorite|prefere|meteo|weather|couleur|color|girlfriend|mariage|marie|born|originaire|origine)\b/.test(
         s,
@@ -423,6 +547,6 @@ function portfolioIndex() {
     if (tokens.some((w) => ["ia", "ai", "intelligence"].includes(w))) return 2;
     return scores.indexOf(best);
   }
-  return { rank, rows, language, clean };
+  return { rank, rows, language, clean, answers };
 }
 if (typeof window !== "undefined") window.adamIndex = portfolioIndex();

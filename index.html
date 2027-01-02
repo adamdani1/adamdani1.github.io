@@ -24,7 +24,7 @@
         "@id": "https://adamdani1.github.io/#website",
         "url": "https://adamdani1.github.io/",
         "name": "Adam Dani",
-        "inLanguage": ["en", "fr"]
+        "inLanguage": ["en", "fr", "es", "ar"]
       },
       {
         "@type": "ProfilePage",
@@ -49,16 +49,17 @@
   }
   </script>
 
-  <script src="js/theme-init.js"></script>
+  <script src="js/theme-init.js?v=4lang1"></script>
 
   <link rel="icon" href="assets/ad.svg">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
   <noscript><style>.reveal,.fade,.photo-frame{opacity:1!important;transform:none!important}</style></noscript>
 
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/details.css?v=contact6">
-  <link rel="stylesheet" href="css/lab.css?v=contact6">
+  <link rel="stylesheet" href="css/main.css?v=4lang1">
+  <link rel="stylesheet" href="css/details.css?v=4lang1">
+  <link rel="stylesheet" href="css/lab.css?v=4lang1">
+  <link rel="stylesheet" href="css/languages.css?v=4lang1">
 </head>
 <body>
 
@@ -82,10 +83,28 @@
     </ul>
     <div class="nav-actions">
       <a href="documents/CV_Adam_Dani_EN.pdf" download class="btn-cv" data-cv data-i18n="nav.cv">Download CV</a>
-      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:a11y.lang">
-        <span class="lang-thumb" aria-hidden="true"></span>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true"  title="English">EN</button>
-        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" title="Français">FR</button>
+      <div class="locale" id="lang-switch">
+        <button id="locale-button" type="button" aria-label="Language, English" aria-haspopup="menu" aria-expanded="false" aria-controls="locale-menu">
+          <svg class="locale-globe" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>
+          </svg>
+          <span id="locale-code" dir="ltr">EN</span>
+          <svg class="locale-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </button>
+        <div id="locale-menu" role="menu" aria-labelledby="locale-button" hidden>
+          <button type="button" data-locale="fr" role="menuitemradio" aria-checked="false">
+            <span aria-hidden="true" dir="ltr">FR</span><bdi lang="fr">Français</bdi>
+          </button>
+          <button type="button" data-locale="en" role="menuitemradio" aria-checked="true">
+            <span aria-hidden="true" dir="ltr">EN</span><bdi lang="en">English</bdi>
+          </button>
+          <button type="button" data-locale="es" role="menuitemradio" aria-checked="false">
+            <span aria-hidden="true" dir="ltr">ES</span><bdi lang="es">Español</bdi>
+          </button>
+          <button type="button" data-locale="ar" role="menuitemradio" aria-checked="false">
+            <span aria-hidden="true" dir="ltr">AR</span><bdi lang="ar" dir="rtl">العربية</bdi>
+          </button>
+        </div>
       </div>
       <button id="theme-toggle" aria-label="Toggle theme" data-i18n-attr="aria-label:a11y.theme">
         <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -112,6 +131,7 @@ function animateAdamDani(host, target, speed = 1) {
   const x = box.left - origin.left + box.width/2 - origin.width/2;
   const y = box.top - origin.top + box.height/2 - origin.height/2;
   const layer = document.createElement("div");
+  layer.id = "ad-intro";
   layer.setAttribute("aria-hidden", "true");
   layer.style.cssText = "inset:0;z-index:2147483646;isolation:isolate;display:grid;place-items:center;pointer-events:none;overflow:hidden";
   layer.style.position = page ? "fixed" : "absolute";
@@ -226,8 +246,8 @@ function animateAdamDani(host, target, speed = 1) {
         <div class="fade d1"><div class="avail-badge"><span class="pulse-dot"></span><span data-i18n="hero.badge">Open to internships &amp; collaborations</span></div></div>
         <p class="hero-eyebrow fade d2" data-i18n="hero.eyebrow">Digital &amp; AI engineering student</p>
         <h1 class="hero-name fade d3">
-          <span class="name-line">Adam</span>
-          <span class="name-line"><span class="name-underline">Dani</span></span>
+          <span class="name-line" data-i18n="hero.first">Adam</span>
+          <span class="name-line"><span class="name-underline" data-i18n="hero.last">Dani</span></span>
         </h1>
         <p class="hero-role fade d4" aria-live="off"><span data-i18n="hero.build">I build</span> <span class="typed" id="typed">AI-powered applications</span><span class="caret" aria-hidden="true"></span></p>
         <p class="hero-desc fade d4" data-i18n="hero.desc">I’m open to internships and collaborations across all industries in AI, web development and embedded systems. Studying Digital Engineering and AI in Healthcare at <a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a> (UIB) in Mohammedia also gives me insight into the challenges healthcare teams face.</p>
@@ -235,7 +255,7 @@ function animateAdamDani(host, target, speed = 1) {
           <a href="#projects" class="btn-primary" data-i18n="hero.cta">View projects</a>
           <a class="hero-contact" href="#contact" data-i18n="quick.contact">Contact me</a>
           <div class="social-links">
-            <a href="mailto:1adamdanipro@gmail.com" class="social-link" aria-label="Email">
+            <a href="mailto:1adamdanipro@gmail.com" class="social-link" aria-label="Email" data-i18n-attr="aria-label:form.email">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             </a>
             <a href="tel:+212613262003" class="social-link" aria-label="Phone" data-i18n-attr="aria-label:a11y.phone">
@@ -307,17 +327,17 @@ function animateAdamDani(host, target, speed = 1) {
         <div class="path-step"><div class="path-dot"></div>
           <div class="path-date" data-i18n="tl.1.date">2025 — Present</div>
           <div class="path-role" data-i18n="tl.1.role">Engineering Cycle — Digital Engineering and AI in Healthcare</div>
-          <div class="path-school"><a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a>, Mohammedia</div>
+          <div class="path-school" data-i18n="tl.school"><a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a>, Mohammedia</div>
         </div>
         <div class="path-step"><div class="path-dot"></div>
           <div class="path-date">2023 — 2025</div>
           <div class="path-role" data-i18n="tl.2.role">Integrated Preparatory Classes</div>
-          <div class="path-school"><a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a>, Mohammedia</div>
+          <div class="path-school" data-i18n="tl.school"><a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a>, Mohammedia</div>
         </div>
         <div class="path-step"><div class="path-dot"></div>
           <div class="path-date">2022 — 2023</div>
           <div class="path-role" data-i18n="tl.3.role">Baccalauréat — Physical &amp; Chemical Sciences, Highest Honours</div>
-          <div class="path-school">Lycée Yaakoub El Mansour, Fnideq</div>
+          <div class="path-school" data-i18n="tl.high">Lycée Yaakoub El Mansour, Fnideq</div>
         </div>
       </div>
     </div>
@@ -335,7 +355,7 @@ function animateAdamDani(host, target, speed = 1) {
       <div class="skill-card reveal">
         <div class="skill-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.44-4.12A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.44-4.12A2.5 2.5 0 0 0 14.5 2z"/></svg></div>
         <div class="skill-cat" data-i18n="skills.ai">AI &amp; Data</div>
-        <div class="tags"><span class="tag">RAG</span><span class="tag">LLM (Ollama)</span><span class="tag">Embeddings</span><span class="tag">ChromaDB</span><span class="tag">scikit-learn</span><span class="tag">TensorFlow</span><span class="tag">pandas</span><span class="tag">numpy</span><span class="tag">matplotlib</span></div>
+        <div class="tags"><span class="tag">RAG</span><span class="tag">LLM (Ollama)</span><span class="tag" data-i18n="proj.vectors">Embeddings</span><span class="tag">ChromaDB</span><span class="tag">scikit-learn</span><span class="tag">TensorFlow</span><span class="tag">pandas</span><span class="tag">numpy</span><span class="tag">matplotlib</span></div>
       </div>
       <div class="skill-card reveal" style="transition-delay:.1s">
         <div class="skill-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
@@ -414,7 +434,7 @@ function animateAdamDani(host, target, speed = 1) {
         <div class="achievement"><span class="ach-bullet">—</span><p class="ach-text" data-i18n="exp.2.a2">Designed authentication modals, <strong>floating navigation</strong>, and a fully responsive layout accessible on mobile and desktop.</p></div>
         <div class="achievement"><span class="ach-bullet">—</span><p class="ach-text" data-i18n="exp.2.a3">Adapted the interface to student and staff workflows.</p></div>
       </div>
-      <div class="exp-tags"><span class="tag">HTML5</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Responsive Design</span><span class="tag">UX</span></div>
+      <div class="exp-tags"><span class="tag">HTML5</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag" data-i18n="exp.responsive">Responsive Design</span><span class="tag">UX</span></div>
     </div>
   </div>
 </section>
@@ -429,8 +449,8 @@ function animateAdamDani(host, target, speed = 1) {
     <div class="project-filters" role="group" aria-label="Projects" data-i18n-attr="aria-label:proj.eyebrow">
       <button data-kind="all" aria-pressed="true" data-i18n="filter.all">All</button>
       <button data-kind="ai" aria-pressed="false" data-i18n="filter.ai">AI &amp; data</button>
-      <button data-kind="web" aria-pressed="false">Web</button>
-      <button data-kind="iot" aria-pressed="false">IoT</button>
+      <button data-kind="web" aria-pressed="false" data-i18n="filter.web">Web</button>
+      <button data-kind="iot" aria-pressed="false" data-i18n="filter.iot">IoT</button>
     </div>
     <div class="projects-grid">
 
@@ -447,7 +467,7 @@ function animateAdamDani(host, target, speed = 1) {
           <p class="project-desc" data-i18n="proj.1.desc">A production-grade question-answering system over MARBIO's internal medical documents. Built end-to-end during my internship: retrieval with ChromaDB + sentence-transformers, local LLM inference via Ollama (llama3.2:3b) for data privacy, FastAPI backend, and a React/Vite frontend with cited sources (document + page). Integrated into the company's live GED workflow.</p>
           <div class="pipeline-diagram" role="img" aria-label="RAG architecture: Documents, Embeddings, ChromaDB, Ollama, FastAPI, React" data-i18n-attr="aria-label:proj.1.diagram">
             <canvas id="pipeline-canvas" height="54" aria-hidden="true"></canvas>
-            <ol class="pipeline-steps" aria-hidden="true"><li>Documents</li><li>Embeddings</li><li>ChromaDB</li><li>Ollama</li><li>FastAPI</li><li>React</li></ol>
+            <ol class="pipeline-steps" aria-hidden="true"><li data-i18n="proj.documents">Documents</li><li data-i18n="proj.vectors">Embeddings</li><li>ChromaDB</li><li>Ollama</li><li>FastAPI</li><li>React</li></ol>
           </div>
           <div class="tags"><span class="tag">FastAPI</span><span class="tag">ChromaDB</span><span class="tag">sentence-transformers</span><span class="tag">Ollama</span><span class="tag">llama3.2:3b</span><span class="tag">React</span><span class="tag">Vite</span></div>
         </div>
@@ -467,7 +487,7 @@ function animateAdamDani(host, target, speed = 1) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span data-i18n="proj.2.note">Design phase only — not yet developed or launched.</span>
           </div>
-          <div class="tags"><span class="tag" data-i18n="proj.2.t1">System design</span><span class="tag">UML</span><span class="tag" data-i18n="proj.2.t3">B2B strategy</span><span class="tag">Business plan</span></div>
+          <div class="tags"><span class="tag" data-i18n="proj.2.t1">System design</span><span class="tag">UML</span><span class="tag" data-i18n="proj.2.t3">B2B strategy</span><span class="tag" data-i18n="proj.business">Business plan</span></div>
         </div>
       </article>
 
@@ -545,7 +565,7 @@ function animateAdamDani(host, target, speed = 1) {
       <button class="cert-view" id="cert-view" aria-pressed="false" aria-controls="cert-stage" data-i18n="cert.grid">View all</button>
     </div>
   </div>
-  <div class="cert-stage reveal" id="cert-stage" aria-label="Certifications"></div>
+  <div class="cert-stage reveal" id="cert-stage" aria-label="Certifications" data-i18n-attr="aria-label:nav.certs"></div>
   <dialog id="cert-dialog" aria-labelledby="cert-heading">
     <div class="cert-bar"><h3 id="cert-heading"></h3><button type="button" aria-label="Close" data-i18n-attr="aria-label:close">×</button></div>
     <img alt="" id="cert-large">
@@ -649,14 +669,14 @@ function animateAdamDani(host, target, speed = 1) {
         <div class="contact-tiles">
           <div class="info-tile">
             <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
-            <a class="tile-body" href="mailto:1adamdanipro@gmail.com"><div class="tile-label">Email</div><div class="tile-value">1adamdanipro@gmail.com</div></a>
+            <a class="tile-body" href="mailto:1adamdanipro@gmail.com"><div class="tile-label" data-i18n="form.email">Email</div><div class="tile-value" dir="ltr">1adamdanipro@gmail.com</div></a>
             <button type="button" class="copy-btn" id="copy-mail" aria-label="Copy email" data-i18n-attr="aria-label:contact.copy">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
           </div>
           <a href="tel:+212613262003" class="info-tile">
             <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-            <span class="tile-body"><div class="tile-label" data-i18n="contact.phone">Phone</div><div class="tile-value">+212 613 262 003</div></span>
+            <span class="tile-body"><div class="tile-label" data-i18n="contact.phone">Phone</div><div class="tile-value" dir="ltr">+212 613 262 003</div></span>
           </a>
           <a href="https://www.linkedin.com/in/adam-dani-96734930b" target="_blank" rel="noopener" class="info-tile">
             <span class="tile-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
@@ -664,7 +684,7 @@ function animateAdamDani(host, target, speed = 1) {
           </a>
           <a href="https://github.com/adamdani1" target="_blank" rel="noopener" class="info-tile">
             <span class="tile-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>
-            <span class="tile-body"><div class="tile-label">GitHub</div><div class="tile-value">@adamdani1</div></span>
+            <span class="tile-body"><div class="tile-label">GitHub</div><div class="tile-value" dir="ltr">@adamdani1</div></span>
           </a>
           <div class="info-tile">
             <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
@@ -708,18 +728,18 @@ function animateAdamDani(host, target, speed = 1) {
             <div class="form-row">
               <div class="form-group">
                 <label for="cf-name" data-i18n="form.name">Full name</label>
-                <input type="text" id="cf-name" name="name" placeholder="Your name" required maxlength="90" autocomplete="name" data-i18n-attr="placeholder:form.name_ph" aria-describedby="cf-name-error">
+                <input type="text" id="cf-name" dir="auto" name="name" placeholder="Your name" required maxlength="90" autocomplete="name" data-i18n-attr="placeholder:form.name_ph" aria-describedby="cf-name-error">
                 <small id="cf-name-error"></small>
               </div>
               <div class="form-group">
                 <label for="cf-email" data-i18n="form.email">Email</label>
-                <input type="email" id="cf-email" name="email" placeholder="you@email.com" maxlength="254" required autocomplete="email" data-i18n-attr="placeholder:form.email_ph" aria-describedby="cf-email-error">
+                <input type="email" id="cf-email" dir="ltr" name="email" placeholder="you@email.com" maxlength="254" required autocomplete="email" data-i18n-attr="placeholder:form.email_ph" aria-describedby="cf-email-error">
                 <small id="cf-email-error"></small>
               </div>
             </div>
             <div class="form-group">
               <div class="msg-row"><label for="cf-msg" data-i18n="form.msg">Message</label><span id="meter">0 / 3000</span></div>
-              <textarea id="cf-msg" name="message" rows="5" maxlength="3000" placeholder="Tell me about your project…" required aria-describedby="cf-msg-error"></textarea>
+              <textarea id="cf-msg" dir="auto" name="message" rows="5" maxlength="3000" placeholder="Tell me about your project…" required aria-describedby="cf-msg-error"></textarea>
               <small id="cf-msg-error"></small>
             </div>
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -776,7 +796,7 @@ function animateAdamDani(host, target, speed = 1) {
   <div class="container">
     <div class="footer-grid">
       <div>
-        <a class="footer-brand" href="#hero"><svg viewBox="0 0 77 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="ad-mark"><path fill="currentColor" d="M0 42 23 4h10l11 38H33L26 17l-8 14h8l2.6 9H13l-1.2 2zm39-38h17c27 0 27 38 1 38h-8l-2.6-9H56c13 0 14-20 0-20H41.6Z"/><circle cx="72" cy="38" r="4.5" fill="var(--dot,#9c80ff)"/></svg> Adam Dani</a>
+        <a class="footer-brand" href="#hero"><svg viewBox="0 0 77 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="ad-mark"><path fill="currentColor" d="M0 42 23 4h10l11 38H33L26 17l-8 14h8l2.6 9H13l-1.2 2zm39-38h17c27 0 27 38 1 38h-8l-2.6-9H56c13 0 14-20 0-20H41.6Z"/><circle cx="72" cy="38" r="4.5" fill="var(--dot,#9c80ff)"/></svg> <span data-i18n="hero.full">Adam Dani</span></a>
         <p class="footer-tagline" data-i18n="foot.tagline">AI, web development and embedded systems · All industries</p>
         <p class="footer-avail"><span class="pulse-dot"></span><span data-i18n="foot.avail">Engineering student · <a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a> · Open to opportunities</span></p>
       </div>
@@ -795,7 +815,7 @@ function animateAdamDani(host, target, speed = 1) {
       <div>
         <div class="footer-h" data-i18n="foot.connect">Connect</div>
         <div class="footer-socials">
-          <a href="mailto:1adamdanipro@gmail.com" class="footer-social" aria-label="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+          <a href="mailto:1adamdanipro@gmail.com" class="footer-social" aria-label="Email" data-i18n-attr="aria-label:form.email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
           <a href="https://www.linkedin.com/in/adam-dani-96734930b" target="_blank" rel="noopener" class="footer-social" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
           <a href="https://github.com/adamdani1" target="_blank" rel="noopener" class="footer-social" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
           <a href="tel:+212613262003" class="footer-social" aria-label="Phone" data-i18n-attr="aria-label:a11y.phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
@@ -805,20 +825,21 @@ function animateAdamDani(host, target, speed = 1) {
     </div>
 
     <div class="footer-bottom">
-      <p class="footer-copy">© <span id="year"></span> Adam Dani · <span data-i18n="foot.loc">Mohammedia, Morocco</span></p>
+      <p class="footer-copy">© <span id="year"></span> <span data-i18n="hero.full">Adam Dani</span> · <span data-i18n="foot.loc">Mohammedia, Morocco</span></p>
       <a href="#hero" class="to-top"><span data-i18n="foot.top">Back to top</span> ↑</a>
     </div>
   </div>
 </footer>
 
   <script src="js/config.js?v=contact5"></script>
-  <script src="js/translations.js?v=seo1"></script>
-  <script src="js/certificates.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/interactions.js?v=contact6"></script>
+  <script src="js/translations.js?v=4lang1"></script>
+  <script src="js/locales.js?v=4lang1"></script>
+  <script src="js/certificates.js?v=4lang1"></script>
+  <script src="js/main.js?v=4lang1"></script>
+  <script src="js/interactions.js?v=4lang1"></script>
   <script src="js/depth.js"></script>
-  <script src="js/knowledge.js"></script>
+  <script src="js/knowledge.js?v=4lang1"></script>
   <script src="js/metrics.js"></script>
-  <script src="js/lab.js"></script>
+  <script src="js/lab.js?v=4lang1"></script>
 </body>
 </html>

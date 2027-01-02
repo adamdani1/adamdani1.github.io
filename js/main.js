@@ -8,110 +8,117 @@ function store(k, v) {
 }
 var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ── LANGUE FR / EN ── */
-var LANG = document.documentElement.dataset.lang || "en";
+/* The English copy lives in the page. Only bundled translations contain HTML. */
+var LANG = document.documentElement.dataset.lang;
+var locales = { en: EN_JS, fr: FR, es: ES, ar: AR };
 function t(key) {
-  return LANG === "fr"
-    ? FR[key] !== undefined
-      ? FR[key]
-      : EN_JS[key] || key
-    : EN_JS[key] !== undefined
-      ? EN_JS[key]
-      : key;
+  return locales[LANG][key] ?? EN_JS[key] ?? key;
+}
+function localText(fr, en, es, ar) {
+  return { fr, en, es, ar }[LANG] ?? en;
+}
+function cvLanguage(lang) {
+  return lang === "fr" ? "fr" : "en";
 }
 
 (function () {
-  var html = document.documentElement;
-  var nodes = [].slice.call(document.querySelectorAll("[data-i18n]"));
-  var attrNodes = [].slice.call(document.querySelectorAll("[data-i18n-attr]"));
-  nodes.forEach(function (el) {
-    el.__en = el.innerHTML;
-  });
-  attrNodes.forEach(function (el) {
-    el.__enAttrs = {};
-    el.getAttribute("data-i18n-attr")
-      .split(";")
-      .forEach(function (p) {
-        var a = p.split(":")[0].trim();
-        if (a) el.__enAttrs[a] = el.getAttribute(a);
-      });
-  });
-  function setMeta(id, attr, val) {
-    var m = document.getElementById(id);
-    if (m) m.setAttribute(attr, val);
+  const html = document.documentElement;
+  const picker = document.getElementById("lang-switch");
+  const toggle = document.getElementById("locale-button");
+  const menu = document.getElementById("locale-menu");
+  const code = document.getElementById("locale-code");
+  const items = Array.from(menu.querySelectorAll("[data-locale]"));
+  const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
+  const attrs = [];
+  for (const el of nodes) el.__en = el.innerHTML;
+  for (const el of document.querySelectorAll("[data-i18n-attr]")) {
+    for (const pair of el.dataset.i18nAttr.split(";")) {
+      const [attr, key] = pair.split(":").map(s => s.trim());
+      if (attr && key) attrs.push({ el, attr, key, original: el.getAttribute(attr) });
+    }
   }
   function apply(lang) {
-    var anchor = null,
-      top = 0;
-    if (lang !== LANG) {
-      var focusLine = Math.min(210, window.innerHeight * 0.3);
-      anchor = Array.from(document.querySelectorAll("section[id]")).find(function (s) {
-        var r = s.getBoundingClientRect();
-        return r.top <= focusLine && r.bottom > focusLine;
-      });
-      if (anchor) top = anchor.getBoundingClientRect().top;
-    }
-    LANG = lang;
-    html.lang = lang;
-    html.dataset.lang = lang;
-    nodes.forEach(function (el) {
-      var k = el.getAttribute("data-i18n");
-      if (lang === "fr") {
-        if (FR[k] !== undefined) el.innerHTML = FR[k];
-        else {
-          el.innerHTML = el.__en;
-          if (window.console) console.warn("Traduction manquante :", k);
-        }
-      } else el.innerHTML = el.__en;
-    });
-    attrNodes.forEach(function (el) {
-      el.getAttribute("data-i18n-attr")
-        .split(";")
-        .forEach(function (p) {
-          var parts = p.split(":"),
-            a = (parts[0] || "").trim(),
-            k = (parts[1] || "").trim();
-          if (!a || !k) return;
-          el.setAttribute(a, lang === "fr" && FR[k] !== undefined ? FR[k] : el.__enAttrs[a]);
+    if (!Object.hasOwn(locales, lang)) return;
+    // Stay on the same card or form when translations change the height of the page.
+    const focusLine = Math.min(420, innerHeight * 0.45);
+    const anchor = lang !== LANG && scrollY > 0 &&
+      Array.from(document.querySelectorAll("section[id], main .reveal, .form-card, footer"))
+        .reverse()
+        .find(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= focusLine && rect.bottom > focusLine;
         });
-    });
+    const top = anchor && anchor.getBoundingClientRect().top;
+    LANG = lang;
+    html.lang = html.dataset.lang = lang;
+    html.dir = lang === "ar" ? "rtl" : "ltr";
+    const dict = locales[lang];
+    for (const el of nodes) el.innerHTML = dict[el.dataset.i18n] ?? el.__en;
+    for (const { el, attr, key, original } of attrs) el.setAttribute(attr, dict[key] ?? original);
     document.title = t("meta.title");
-    setMeta("meta-desc", "content", t("meta.desc"));
-    setMeta("og-title", "content", t("meta.ogtitle"));
-    setMeta("og-desc", "content", t("meta.ogdesc"));
-    document.querySelectorAll("[data-cv]").forEach(function (a) {
-      a.setAttribute("href", CV_FILE[lang]);
-    });
-    document.querySelectorAll(".lang-btn").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
-    });
-    var y = document.getElementById("year");
-    if (y) y.textContent = new Date().getFullYear();
+    document.getElementById("meta-desc").content = t("meta.desc");
+    document.getElementById("og-title").content = t("meta.ogtitle");
+    document.getElementById("og-desc").content = t("meta.ogdesc");
+    document.querySelectorAll("[data-cv]").forEach(a => a.href = CV_FILE[cvLanguage(lang)]);
+    code.textContent = lang.toUpperCase();
+    for (const item of items) {
+      const selected = item.dataset.locale === lang;
+      item.setAttribute("aria-checked", String(selected));
+      if (selected) toggle.setAttribute("aria-label", t("a11y.lang") + ", " + item.querySelector("bdi").textContent);
+    }
+    document.getElementById("year").textContent = new Date().getFullYear();
     renderCerts();
     document.dispatchEvent(new Event("portfolio:language"));
     if (window.__typedSet) window.__typedSet(TYPED[lang]);
-    if (anchor) {
-      window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
-    }
+    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
   }
-  function set(lang) {
-    if (lang === LANG) return;
+  function show(open, focusIndex) {
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open && focusIndex !== undefined) items[focusIndex].focus({ preventScroll: true });
+  }
+  let timer;
+  function select(lang) {
+    show(false);
+    toggle.focus({ preventScroll: true });
+    clearTimeout(timer);
     store("lang", lang);
-    if (RM) {
-      apply(lang);
+    if (lang === LANG || RM) {
+      html.classList.remove("lang-out");
+      if (lang !== LANG) apply(lang);
       return;
     }
     html.classList.add("lang-out");
-    setTimeout(function () {
-      apply(lang);
-      html.classList.remove("lang-out");
-    }, 200);
+    timer = setTimeout(() => {
+      try { apply(lang); } finally { html.classList.remove("lang-out"); }
+    }, 160);
   }
-  document.querySelectorAll(".lang-btn").forEach(function (b) {
-    b.addEventListener("click", function () {
-      set(b.dataset.lang);
-    });
+  toggle.addEventListener("click", e => {
+    const selected = items.findIndex(b => b.dataset.locale === LANG);
+    show(menu.hidden, e.detail === 0 ? selected : undefined);
   });
+  items.forEach(b => b.addEventListener("click", () => select(b.dataset.locale)));
+  picker.addEventListener("keydown", e => {
+    const i = items.indexOf(e.target);
+    const n = items.length;
+    if (e.key === "Escape" && !menu.hidden) {
+      e.preventDefault();
+      show(false);
+      toggle.focus({ preventScroll: true });
+      return;
+    }
+    if (menu.hidden && !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    const next = { ArrowUp: i < 0 ? n - 1 : (i + n - 1) % n, ArrowDown: (i + 1) % n, Home: 0, End: n - 1 };
+    if (Object.hasOwn(next, e.key)) {
+      e.preventDefault();
+      show(true, next[e.key]);
+    }
+  });
+  for (const event of ["focusin", "pointerdown"]) {
+    document.addEventListener(event, e => {
+      if (!menu.hidden && !picker.contains(e.target)) show(false);
+    });
+  }
   window.__applyLang = apply;
 })();
 
@@ -152,7 +159,7 @@ function t(key) {
     if (RM) return;
     c = list[0].length;
     del = true;
-    timer = setTimeout(tick, 2200);
+    timer = setTimeout(tick, document.getElementById("ad-intro") ? 4800 : 2200);
   };
 })();
 
@@ -178,6 +185,8 @@ function t(key) {
   }
   function draw() {
     if (!cv.offsetWidth) return;
+    NODES[0].l = t("proj.documents");
+    NODES[1].l = t("proj.vectors");
     var W = Math.max(200, cv.parentElement.clientWidth - 24),
       dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.style.width = W + "px";
@@ -201,7 +210,7 @@ function t(key) {
       nh = 28,
       ny = 13,
       fs = Math.max(9, Math.round(10.5 * sc));
-    cx.font = "500 " + fs + "px Inter,system-ui,sans-serif";
+    cx.font = "500 " + fs + "px Inter, NotoNaskh, system-ui, sans-serif";
     cx.textBaseline = "middle";
     cx.textAlign = "center";
     NODES.forEach(function (nd, i) {
@@ -276,6 +285,7 @@ function t(key) {
     );
   });
   window.addEventListener("resize", draw);
+  document.addEventListener("portfolio:language", draw);
   new MutationObserver(draw).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],

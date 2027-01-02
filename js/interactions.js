@@ -2,7 +2,7 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const list = (selector) => [...document.querySelectorAll(selector)];
-  const tr = (fr, en) => (LANG === "fr" ? fr : en);
+  const tr = localText;
   const menu = $("#mobile-menu"),
     burger = $("#hamburger");
   function toggleMenu(open) {
@@ -32,7 +32,12 @@
       range.selectNodeContents($(".info-tile .tile-value"));
       getSelection().removeAllRanges();
       getSelection().addRange(range);
-      showToast(tr("Adresse sélectionnée. Utilisez la commande Copier.", "Address selected. Use Copy."));
+      showToast(tr(
+        "Adresse sélectionnée. Utilisez la commande Copier.",
+        "Address selected. Use Copy.",
+        "Dirección seleccionada. Usa la opción Copiar.",
+        "تم تحديد العنوان. استخدم أمر النسخ.",
+      ));
     }
   };
 
@@ -42,7 +47,7 @@
     dialog = $("#cert-dialog");
   function certView() {
     const grid = stage.classList.contains("grid");
-    view.textContent = grid ? tr("Défilement", "Carousel") : tr("Tout afficher", "View all");
+    view.textContent = grid ? tr("Défilement", "Carousel", "Carrusel", "عرض متحرك") : tr("Tout afficher", "View all", "Ver todas", "عرض الكل");
     view.setAttribute("aria-pressed", String(grid));
   }
   view.onclick = () => {
@@ -86,7 +91,7 @@
     draft = $("#cf-draft"),
     manual = $("#cf-manual"),
     copyStatus = $("#cf-copy-status");
-  // Let the bilingual validation messages handle direct sends. Drafts can be incomplete.
+  // Let the localized validation messages handle direct sends. Drafts can be incomplete.
   form.noValidate = true;
   const canSend = !!form.elements.access_key.value && location.protocol !== "file:";
   const address = CONTACT_EMAIL;
@@ -97,49 +102,70 @@
   const projectNames = () => [
     "Marbio RAG",
     "HealthBridge AI",
-    tr("Prédiction du diabète", "Diabetes prediction"),
+    tr("Prédiction du diabète", "Diabetes prediction", "Predicción de la diabetes", "التنبؤ بالسكري"),
     "VITATECH",
     "Smart Parking",
-    tr("Internat UIB", "UIB dormitory"),
+    tr("Internat UIB", "UIB dormitory", "Residencia de la UIB", "السكن الجامعي"),
   ];
   const reasons = {
     intern: () =>
       tr(
         "Précisez la mission, le lieu et les dates du stage…",
         "Describe the role, location and internship dates…",
+        "Indica las tareas, el lugar y las fechas de las prácticas…",
+        "اذكر المهام والمكان وتواريخ التدريب…",
       ),
     project: () =>
       tr(
         "Que souhaitez-vous réaliser ? Parlez-moi du besoin et du délai envisagé…",
         "What would you like to build? Tell me about your goals and timeline…",
+        "¿Qué quieres crear? Cuéntame qué necesitas y para cuándo…",
+        "ما الذي ترغب في إنجازه؟ اشرح لي احتياجاتك والموعد المتوقع…",
       ),
     collab: () =>
       tr(
         "Présentez votre équipe et ce que nous pourrions faire ensemble…",
         "Tell me about your team and how we could work together…",
+        "Cuéntame quién forma parte de tu equipo y cómo podríamos colaborar…",
+        "عرّفني بفريقك وكيف يمكننا التعاون…",
       ),
-    other: () => tr("Comment puis-je vous aider ?", "How can I help?"),
+    other: () => tr(
+      "Comment puis-je vous aider ?",
+      "How can I help?",
+      "¿Cómo puedo ayudarte?",
+      "كيف يمكنني مساعدتك؟",
+    ),
   };
   const notices = {
     offline: () => tr(
       "Vous êtes hors ligne. Reconnectez-vous ou copiez votre message.",
       "You’re offline. Reconnect or copy your message.",
+      "No tienes conexión. Vuelve a conectarte o copia el mensaje.",
+      "لا يوجد اتصال بالإنترنت. أعد الاتصال أو انسخ الرسالة.",
     ),
     failed: () => tr(
       "Le service a refusé l’envoi. Votre texte est conservé. Vous pouvez utiliser votre messagerie.",
       "The service declined the message. Your text is still here. You can use your email instead.",
+      "El servicio rechazó el envío. Conservamos tu texto para que puedas enviarlo por correo.",
+      "رفضت الخدمة إرسال الرسالة. لا يزال النص هنا ويمكنك إرساله عبر بريدك الإلكتروني.",
     ),
     uncertain: () => tr(
       "Envoi non confirmé. Votre texte est conservé. Patientez avant de le renvoyer pour éviter un doublon.",
       "Delivery is unconfirmed. Your text is still here. Wait before resending to avoid a duplicate.",
+      "No se ha confirmado el envío. El texto sigue aquí. Espera antes de reenviarlo para evitar duplicados.",
+      "لم يتأكّد الإرسال. لا يزال النص هنا. انتظر قبل تكرار المحاولة لتجنّب إرسال الرسالة مرتين.",
     ),
     rate: () => tr(
       "Trop de tentatives. Réessayez plus tard ou utilisez votre messagerie.",
       "Too many requests. Try again later or use your email instead.",
+      "Demasiados intentos. Inténtalo más tarde o usa tu correo electrónico.",
+      "محاولات كثيرة. حاول لاحقًا أو استخدم بريدك الإلكتروني.",
     ),
     recent: () => tr(
       "Ce message a déjà été accepté par le service d’envoi.",
       "The mail service already accepted this message.",
+      "El servicio de correo ya ha aceptado este mensaje.",
+      "سبق أن قبلت خدمة البريد هذه الرسالة.",
     ),
   };
   const want = $("#want-time"),
@@ -154,14 +180,26 @@
       String(d.getDate()).padStart(2, "0"),
     ].join("-");
   const slot = () => new Date(day.value + "T" + hour.value);
+  const timeError = () => tr(
+    "Choisissez une date et une heure à venir.",
+    "Choose a date and time in the future.",
+    "Elige una fecha y una hora futuras.",
+    "اختر تاريخًا ووقتًا لاحقين.",
+  );
   function update() {
     day.min = dateISO(new Date());
     $("#time-options").hidden = !want.checked;
     $("#zone").textContent =
-      tr("Heure locale · ", "Local time · ") +
+      tr("Heure locale · ", "Local time · ", "Hora local · ", "التوقيت المحلي · ") +
       tz +
-      tr(" · À confirmer par e-mail", " · Subject to email confirmation");
+      tr(
+        " · À confirmer par e-mail",
+        " · Subject to email confirmation",
+        " · Pendiente de confirmación por correo",
+        " · في انتظار التأكيد عبر البريد الإلكتروني",
+      );
     if (!want.checked) $("#time-error").textContent = "";
+    else if ($("#time-error").textContent) $("#time-error").textContent = timeError();
     const value = form.elements.topic.value;
     context.hidden = chosen === null;
     if (chosen !== null) context.querySelector("span").textContent = projectNames()[chosen];
@@ -169,15 +207,17 @@
       chosen === null
         ? reasons[value]()
         : tr(
-            "Que souhaitez-vous savoir sur ce projet ?",
-            "What would you like to know about this project?",
-          );
+          "Que souhaitez-vous savoir sur ce projet ?",
+          "What would you like to know about this project?",
+          "¿Qué quieres saber sobre este proyecto?",
+          "ماذا تريد أن تعرف عن هذا المشروع؟",
+        );
     $("#meter").textContent = message.value.length + " / 3000";
     send.hidden = !canSend;
     send.disabled = !canSend || busy;
     send.querySelector("span").textContent = busy
-      ? tr("Envoi en cours…", "Sending…")
-      : tr("Envoyer le message", "Send message");
+      ? tr("Envoi en cours…", "Sending…", "Enviando…", "جارٍ الإرسال…")
+      : tr("Envoyer le message", "Send message", "Enviar mensaje", "إرسال الرسالة");
     status.hidden = !problem;
     status.textContent = problem ? notices[problem]() : "";
     if (draft.open) refreshDraft();
@@ -185,10 +225,15 @@
   function validate(el) {
     const v = el.value.trim();
     let error = "";
-    if (el.id === "cf-name" && !v) error = tr("Indiquez votre nom.", "Enter your name.");
+    if (el.id === "cf-name" && !v) error = tr("Indiquez votre nom.", "Enter your name.", "Escribe tu nombre.", "أدخل اسمك.");
     if (el.id === "cf-email" && (!el.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)))
-      error = tr("Vérifiez l’adresse e-mail.", "Check your email address.");
-    if (el === message && !v) error = tr("Ajoutez votre message.", "Write a message.");
+      error = tr(
+        "Vérifiez l’adresse e-mail.",
+        "Check your email address.",
+        "Comprueba la dirección de correo.",
+        "تحقّق من عنوان البريد الإلكتروني.",
+      );
+    if (el === message && !v) error = tr("Ajoutez votre message.", "Write a message.", "Escribe un mensaje.", "اكتب رسالة.");
     $("#" + el.id + "-error").textContent = error;
     el.setAttribute("aria-invalid", String(!!error));
     return !error;
@@ -251,9 +296,9 @@
     const project = chosen === null ? "" : projectNames()[chosen];
     const subject = ["Portfolio", topic, project, name].filter(Boolean).join(" · ").replace(/[\r\n]/g, " ");
     const time = want.checked && validSlot()
-      ? tr("Créneau proposé", "Proposed time") + " · " + day.value + " " + hour.value +
+      ? tr("Créneau proposé", "Proposed time", "Horario propuesto", "الموعد المقترح") + " · " + day.value + " " + hour.value +
         " (" + tz + ")\nMohammedia · " +
-        new Intl.DateTimeFormat(tr("fr-FR", "en-GB"), {
+        new Intl.DateTimeFormat(tr("fr-FR", "en-GB", "es-ES", "ar-MA"), {
           timeZone: "Africa/Casablanca", dateStyle: "long", timeStyle: "short",
         }).format(slot())
       : "";
@@ -301,12 +346,17 @@
       manual.value = text;
       manual.focus();
       manual.select();
-      copyStatus.textContent = tr("Texte sélectionné. Utilisez la commande Copier.", "Text selected. Use Copy.");
+      copyStatus.textContent = tr(
+        "Texte sélectionné. Utilisez la commande Copier.",
+        "Text selected. Use Copy.",
+        "Texto seleccionado. Usa la opción Copiar.",
+        "تم تحديد النص. استخدم أمر النسخ.",
+      );
     }
   }
   $("#cf-copy-address").onclick = () => copy(address, t("toast.copied"));
   $("#cf-copy-text").onclick = () =>
-    copy(draftBody(readMessage()), tr("Message copié.", "Message copied."));
+    copy(draftBody(readMessage()), tr("Message copié.", "Message copied.", "Mensaje copiado.", "تم نسخ الرسالة."));
 
   function showProblem(kind) {
     problem = kind;
@@ -314,7 +364,12 @@
     update();
     const rect = status.getBoundingClientRect();
     if (rect.top >= innerHeight || rect.bottom <= 0)
-      showToast(tr("Vérifiez le statut dans Contact.", "Check the status in Contact."));
+      showToast(tr(
+        "Vérifiez le statut dans Contact.",
+        "Check the status in Contact.",
+        "Consulta el estado en Contacto.",
+        "تحقّق من حالة الرسالة في قسم التواصل.",
+      ));
   }
 
   form.addEventListener("submit", async (e) => {
@@ -326,10 +381,7 @@
       return;
     }
     if (want.checked && !validSlot()) {
-      $("#time-error").textContent = tr(
-        "Choisissez une date et une heure à venir.",
-        "Choose a date and time in the future.",
-      );
+      $("#time-error").textContent = timeError();
       (!day.value || day.value < day.min ? day : hour).focus();
       return;
     }
@@ -368,8 +420,12 @@
       recent.set(signature, { kind: "recent", until: Date.now() + 300000 });
       // A response to an earlier draft must never erase edits made during the request.
       if (signature !== readMessage().signature) {
-        showToast(tr("Message précédent accepté. Vos modifications sont conservées.",
-          "Previous message accepted. Your edits are still here."));
+        showToast(tr(
+          "Message précédent accepté. Vos modifications sont conservées.",
+          "Previous message accepted. Your edits are still here.",
+          "Se aceptó el mensaje anterior. Tus cambios siguen aquí.",
+          "تم قبول الرسالة السابقة. ما زالت تعديلاتك هنا.",
+        ));
         return;
       }
       const inForm = form.contains(document.activeElement);
@@ -383,7 +439,12 @@
       if (inForm) success.focus({ preventScroll: true });
       const rect = success.getBoundingClientRect();
       if (rect.top >= innerHeight || rect.bottom <= 0)
-        showToast(tr("Message accepté par le service d’envoi.", "Message accepted by the mail service."));
+        showToast(tr(
+          "Message accepté par le service d’envoi.",
+          "Message accepted by the mail service.",
+          "El servicio de correo ha aceptado el mensaje.",
+          "قبلت خدمة البريد الرسالة.",
+        ));
     } catch {
       recent.set(signature, { kind: "uncertain", until: Date.now() + 30000 });
       showProblem("uncertain");
@@ -397,7 +458,7 @@
   function language() {
     clearCopy();
     list(".project-chat span").forEach(
-      (el) => (el.textContent = tr("Échanger sur ce projet", "Discuss this project")),
+      (el) => (el.textContent = tr("Échanger sur ce projet", "Discuss this project", "Hablar del proyecto", "ناقش المشروع")),
     );
     fields.filter((el) => el.getAttribute("aria-invalid") === "true").forEach(validate);
     certView();

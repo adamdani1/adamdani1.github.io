@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, e = document) => e.querySelector(s),
     all = (s, e = document) => [...e.querySelectorAll(s)];
-  const t = (f, e) => (LANG === "fr" ? f : e);
+  const t = localText;
   const svg = (path, w = 20) =>
     '<svg width="' +
     w +
@@ -31,10 +31,10 @@
     cases = () => [
       "MARBIO RAG",
       "HealthBridge AI",
-      t("Prédiction du diabète", "Diabetes prediction"),
+      t("Prédiction du diabète", "Diabetes prediction", "Predicción de la diabetes", "التنبؤ بالسكري"),
       "VITATECH",
       "Smart Parking",
-      t("Internat UIB", "UIB dormitory"),
+      t("Internat UIB", "UIB dormitory", "Residencia de la UIB", "السكن الجامعي"),
     ];
   const modal = html(
     document.body,
@@ -60,7 +60,7 @@
     if (e.target === modal) close();
   };
   function open(title) {
-    $(".lab-close").ariaLabel = t("Fermer", "Close");
+    $(".lab-close").ariaLabel = t("Fermer", "Close", "Cerrar", "إغلاق");
     $("#lab-title").textContent = title;
     pane.replaceChildren();
     modal.showModal();
@@ -68,29 +68,31 @@
     return ++version;
   }
   function cv() {
-    open(t("CV d’Adam Dani", "Adam Dani · CV"));
-    const file = CV_FILE[LANG];
-    pane.innerHTML =
-      '<div class="cv-tools"><a class="btn-primary" target="_blank" rel="noopener" href="' +
-      file +
-      '">' +
-      t("Ouvrir le PDF", "Open PDF") +
-      '</a><a class="project-chat" download href="' +
-      file +
-      '">' +
-      t("Télécharger le CV", "Download CV") +
-      '</a></div><a href="' +
-      file +
-      '" target="_blank" rel="noopener"><img class="cv-page" src="assets/images/cv-' +
-      LANG.toUpperCase() +
-      '-1.jpg" alt="' +
-      t("Consulter le CV en français au format PDF", "View the English CV as a PDF") +
-      '"></a>';
+    open(t("CV d’Adam Dani", "Adam Dani · CV", "CV de Adam Dani", "السيرة الذاتية لآدم داني"));
+    const preview = html(pane, "div", "cv-preview");
+    function render(language) {
+      const file = CV_FILE[language];
+      const label = language === "fr"
+        ? t("Consulter le CV en français au format PDF", "View the French CV as a PDF", "Ver el CV en francés en PDF", "عرض السيرة الذاتية الفرنسية بصيغة PDF")
+        : t("Consulter le CV en anglais au format PDF", "View the English CV as a PDF", "Ver el CV en inglés en PDF", "عرض السيرة الذاتية الإنجليزية بصيغة PDF");
+      preview.innerHTML =
+        '<div class="cv-tools"><a class="btn-primary" target="_blank" rel="noopener" href="' +
+        file + '">' + t("Ouvrir le PDF", "Open PDF", "Abrir PDF", "فتح ملف PDF") +
+        '</a><a class="project-chat" download href="' + file + '">' +
+        t("Télécharger le CV", "Download CV", "Descargar CV", "تحميل السيرة الذاتية") +
+        '</a></div><a href="' + file +
+        '" target="_blank" rel="noopener"><img class="cv-page" src="assets/images/cv-' +
+        language.toUpperCase() + '-1.jpg" alt="' + label + '"></a>';
+    }
+    if (LANG === "ar" || LANG === "es") {
+      const options = choices(pane, ["Français", "English"], i => render(i ? "en" : "fr"), 1);
+      pane.insertBefore(options, preview);
+    } else render(cvLanguage(LANG));
   }
   const cvLinks = all(".btn-cv,[data-cv].mobile-link");
-  cvLinks.forEach((a) =>
+  all("[data-cv]").forEach((a) =>
     a.addEventListener("click", (e) => {
-      if (!e.ctrlKey && !e.metaKey) {
+      if (!e.ctrlKey && !e.metaKey && (cvLinks.includes(a) || LANG === "es" || LANG === "ar")) {
         e.preventDefault();
         cv();
       }
@@ -109,41 +111,53 @@
     [rag, bridge, metrics, watch, parking, dorm][i](frame, v);
     const description = html(pane, "div", "project-note");
     const details = all(".project-desc")[i];
-    html(description, "h3", "", t("Le projet", "Project overview"));
+    html(description, "h3", "", t("Le projet", "Project overview", "Resumen del proyecto", "نبذة عن المشروع"));
     html(description, "p", "").textContent = details.innerText || details.textContent;
     const challenges = [
       [
         "Conserver le lien entre un extrait et sa page lors de la recherche. Chaque passage indexé garde une référence au document source.",
         "Keep the connection between each excerpt and its page. Every indexed passage retains its source reference.",
+        "Cada fragmento indexado conserva la referencia a su página para localizar el texto en el documento original.",
+        "يحتفظ كل مقطع مفهرس بمرجع إلى صفحته ليتسنّى العثور عليه في الوثيقة الأصلية.",
       ],
       [
         "Prévoir les passages entre langues dès la conception du parcours. Le dossier décrit les rôles et les étapes avant tout développement.",
         "Plan language changes before development. The design specifies roles and workflow steps.",
+        "El diseño prevé cambios de idioma durante la interacción. El equipo definió las etapas y funciones antes del desarrollo.",
+        "راعى التصميم الانتقال بين اللغات أثناء الاستخدام، وحدّد الفريق الأدوار والمراحل قبل بدء التطوير.",
       ],
       [
         "Comparer les modèles sur les mêmes observations. Pour cette nouvelle analyse, les médianes et les paramètres de normalisation sont appris sur le seul ensemble d’entraînement.",
         "Compare models on the same records. This rerun fits imputation and scaling on training data alone.",
+        "Los modelos se comparan con los mismos registros. En la nueva evaluación, las medianas y los parámetros de normalización se calculan solo con el conjunto de entrenamiento.",
+        "قورنت النماذج على السجلات نفسها. في التقييم الجديد تُحسب القيم الوسيطة ومعاملات التطبيع من بيانات التدريب وحدها.",
       ],
       [
         "Loger la carte, l’écran et la batterie dans le même boîtier. Les vues SolidWorks montrent la disposition prévue des composants.",
         "Fit the board, screen and battery in a single housing. The SolidWorks views show the planned arrangement.",
+        "La placa, la pantalla y la batería comparten la misma carcasa. Los diseños de SolidWorks muestran cómo se distribuyen.",
+        "يجب أن تتّسع علبة واحدة للوحة والشاشة والبطارية. توضّح تصاميم SolidWorks ترتيب المكوّنات.",
       ],
       [
         "Gérer les limites de capacité. La simulation empêche le compteur de sortir de la plage autorisée.",
         "Handle capacity limits. The simulation prevents the counter from going out of range.",
+        "La simulación respeta la capacidad máxima y bloquea la entrada cuando no quedan plazas.",
+        "تراعي المحاكاة الطاقة الاستيعابية وتمنع الدخول عند امتلاء الموقف.",
       ],
       [
         "Adapter la navigation aux deux publics sur mobile. La plateforme a été développée avec HTML, CSS et JavaScript.",
         "Adapt navigation to two audiences on mobile. The platform was built with HTML, CSS and JavaScript.",
+        "Adapté la navegación móvil a estudiantes y personal. La plataforma utiliza HTML, CSS y JavaScript.",
+        "كيّفت التنقّل عبر الهاتف مع احتياجات الطلبة والموظفين. بُنيت المنصة باستخدام HTML وCSS وJavaScript.",
       ],
     ];
-    html(description, "h3", "", t("Défi technique", "Engineering challenge"));
+    html(description, "h3", "", t("Défi technique", "Engineering challenge", "Reto técnico", "التحدّي التقني"));
     html(description, "p", "").textContent = t(...challenges[i]);
     html(description, "div", "tags").innerHTML = $(".tags", cards[i]).innerHTML;
     btn(
       description,
       "project-chat",
-      askIcon + t("Échanger sur ce projet", "Discuss this project"),
+      askIcon + t("Échanger sur ce projet", "Discuss this project", "Hablar del proyecto", "ناقش المشروع"),
       () => {
         close();
         $(".project-chat", cards[i]).click();
@@ -161,27 +175,38 @@
     return holder;
   }
   function rag(host) {
-    html(host, "h3", "", t("Comment fonctionne MARBIO RAG ?", "How does MARBIO RAG work?"));
+    html(host, "h3", "", t(
+      "Comment fonctionne MARBIO RAG ?",
+      "How does MARBIO RAG work?",
+      "¿Cómo funciona MARBIO RAG?",
+      "كيف يعمل نظام MARBIO RAG؟",
+    ));
     const stages = [
       [
-        t("Question", "Question"),
+        t("Question", "Question", "Pregunta", "السؤال"),
         t(
           "L’utilisateur pose sa question dans l’interface React reliée à la gestion documentaire de MARBIO.",
           "The user asks a question in the React interface connected to MARBIO’s document system.",
+          "El usuario escribe su pregunta en la interfaz React conectada al gestor documental de MARBIO.",
+          "يطرح المستخدم سؤاله عبر واجهة React المتصلة بنظام إدارة الوثائق في MARBIO.",
         ),
       ],
       [
-        t("Documents", "Documents"),
+        t("Documents", "Documents", "Documentos", "الوثائق"),
         t(
           "FastAPI transmet la question au système de recherche. ChromaDB retrouve les passages proches du sens de la question.",
           "FastAPI passes the question to the retrieval system. ChromaDB finds passages with similar meaning.",
+          "FastAPI envía la consulta al buscador. ChromaDB recupera los fragmentos cuyo significado se aproxima a la pregunta.",
+          "ترسل FastAPI السؤال إلى نظام البحث، وتسترجع ChromaDB المقاطع الأقرب إليه في المعنى.",
         ),
       ],
       [
-        t("Réponse", "Answer"),
+        t("Réponse", "Answer", "Respuesta", "الإجابة"),
         t(
           "Llama 3.2, exécuté localement avec Ollama, formule une réponse à partir des extraits. Le document et la page permettent de la vérifier.",
           "Llama 3.2 runs locally with Ollama and answers from the excerpts. Readers can check the document and page cited.",
+          "Llama 3.2 se ejecuta localmente con Ollama y responde a partir de los fragmentos. La cita indica el documento y la página para verificar la información.",
+          "يعمل نموذج Llama 3.2 محليًا عبر Ollama ويصوغ الإجابة استنادًا إلى المقاطع. يمكن التحقق منها بالرجوع إلى الوثيقة والصفحة المذكورتين.",
         ),
       ],
     ];
@@ -194,9 +219,9 @@
   }
   function metrics(host) {
     const labels = [
-      t("Exactitude", "Accuracy"),
-      t("Précision", "Precision"),
-      t("Rappel", "Recall"),
+      t("Exactitude", "Accuracy", "Exactitud", "نسبة التصنيف الصحيح"),
+      t("Précision", "Precision", "Precisión", "الإحكام"),
+      t("Rappel", "Recall", "Exhaustividad", "الاسترجاع"),
       "F1",
     ];
     const measures = ([a, b, c, d]) => [
@@ -208,13 +233,30 @@
     const fmt = (n) =>
       (n * 100).toLocaleString(LANG, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
     const explain = [
-      ["Part de toutes les prédictions correctes.", "Share of all predictions that are correct."],
+      [
+        "Part de toutes les prédictions correctes.",
+        "Share of all predictions that are correct.",
+        "Proporción de predicciones correctas sobre el total.",
+        "نسبة التنبؤات الصحيحة من إجمالي التنبؤات.",
+      ],
       [
         "Part des prédictions positives qui sont correctes.",
         "Share of positive predictions that are correct.",
+        "Proporción de predicciones positivas que son correctas.",
+        "نسبة التنبؤات الإيجابية الصحيحة من مجموع التنبؤات الإيجابية.",
       ],
-      ["Part des cas positifs retrouvés par le modèle.", "Share of positive examples detected."],
-      ["Moyenne harmonique de la précision et du rappel.", "Harmonic mean of precision and recall."],
+      [
+        "Part des cas positifs retrouvés par le modèle.",
+        "Share of positive examples detected.",
+        "Proporción de casos positivos que detecta el modelo.",
+        "نسبة الحالات الإيجابية التي اكتشفها النموذج.",
+      ],
+      [
+        "Moyenne harmonique de la précision et du rappel.",
+        "Harmonic mean of precision and recall.",
+        "Media armónica de la precisión y la exhaustividad.",
+        "المتوسط التوافقي للإحكام والاسترجاع.",
+      ],
     ];
     html(
       host,
@@ -223,21 +265,26 @@
       t(
         "Nouvelle évaluation · Pima · 614 observations d’entraînement et 154 de test",
         "New evaluation · Pima · 614 training and 154 test records",
+        "Nueva evaluación · Pima · 614 registros de entrenamiento y 154 de prueba",
+        "تقييم جديد · بيانات Pima · 614 سجلًا للتدريب و154 للاختبار",
       ),
     );
+    const modelName = i => i === 0
+      ? t("Forêt aléatoire", "Random Forest", "Bosque aleatorio", "غابة عشوائية")
+      : results.models[i].label;
     const chart = html(host, "div", "chart"),
       matrix = html(host, "div", "matrix");
     let metric = 0,
       selected = 0;
     function draw() {
       chart.replaceChildren();
-      results.models.forEach(({ label, cm }, i) => {
+      results.models.forEach(({ cm }, i) => {
         const val = measures(cm)[metric];
         const bar = btn(
           chart,
           "metric",
           "<span>" +
-            (i === 1 ? t("Régr. logistique", "Logistic") : label) +
+            (i === 1 ? t("Régr. logistique", "Logistic", "Reg. logística", "انحدار لوجستي") : modelName(i)) +
             '</span><i><b style="width:' +
             val * 100 +
             '%"></b></i><strong>' +
@@ -255,9 +302,9 @@
       const m = results.models[selected];
       matrix.innerHTML =
         "<h4>" +
-        t("Matrice de confusion", "Confusion matrix") +
+        t("Matrice de confusion", "Confusion matrix", "Matriz de confusión", "مصفوفة الالتباس") +
         " · " +
-        (selected === 1 ? t("Régression logistique", "Logistic regression") : m.label) +
+        (selected === 1 ? t("Régression logistique", "Logistic regression", "Regresión logística", "الانحدار اللوجستي") : modelName(selected)) +
         "</h4><div>" +
         m.cm
           .map(
@@ -268,6 +315,8 @@
               t(
                 ["Vrais négatifs", "Faux positifs", "Faux négatifs", "Vrais positifs"][k],
                 ["True negatives", "False positives", "False negatives", "True positives"][k],
+                ["Verdaderos negativos", "Falsos positivos", "Falsos negativos", "Verdaderos positivos"][k],
+                ["سلبيات صحيحة", "إيجابيات كاذبة", "سلبيات كاذبة", "إيجابيات صحيحة"][k],
               ) +
               "<strong>" +
               n +
@@ -286,11 +335,18 @@
       "details",
       "excerpt",
       "<summary>" +
-        t("Méthode et résultats d’origine", "Method and original results") +
+        t(
+          "Méthode et résultats d’origine",
+          "Method and original results",
+          "Método y resultados originales",
+          "المنهجية والنتائج الأصلية",
+        ) +
         "</summary><p>" +
         t(
           "Séparation stratifiée 80/20, graine 42. Forêt de 200 arbres, régression logistique et SVM à noyau RBF. La présentation d’origine rapporte 117 bonnes réponses sur 154, soit 76,0 % pour la forêt. Le découpage d’origine n’était pas fixé. Les chiffres du graphique proviennent de la nouvelle exécution.",
           "Stratified 80/20 split, seed 42. Forest of 200 trees, logistic regression and RBF SVM. The original presentation reported 117 correct predictions out of 154 (76.0%) for the forest with no fixed split seed. Chart values come from the new run.",
+          "División estratificada 80/20 con semilla 42. Se comparan un bosque de 200 árboles, una regresión logística y una SVM con núcleo RBF. La presentación original indicó 117 aciertos de 154 (76,0 %) para el bosque, sin fijar la semilla de la división. El gráfico muestra la nueva evaluación.",
+          "تقسيم طبقي بنسبة 80/20 وبذرة عشوائية قيمتها 42. تشمل المقارنة غابة عشوائية من 200 شجرة، وانحدارًا لوجستيًا ونموذج SVM بنواة RBF. أورد العرض الأصلي 117 تصنيفًا صحيحًا من 154 للغابة، أي 76٪، دون تثبيت بذرة التقسيم. يعرض الرسم نتائج التقييم الجديد.",
         ) +
         " scikit-learn " +
         results.version +
@@ -303,6 +359,8 @@
       t(
         "Projet universitaire de classification, sans usage diagnostique.",
         "Academic classification project. No diagnostic use.",
+        "Proyecto académico de clasificación. No tiene uso diagnóstico.",
+        "مشروع أكاديمي للتصنيف، لا يُستخدم للتشخيص.",
       ),
     );
   }
@@ -315,6 +373,8 @@
       t(
         "Reconstitution 3D inspirée des plans SolidWorks · Mesures simulées",
         "3D interpretation of the SolidWorks design · Simulated readings",
+        "Recreación 3D del diseño de SolidWorks · Lecturas simuladas",
+        "نموذج ثلاثي الأبعاد مستوحى من تصميم SolidWorks · قراءات محاكاة",
       ),
     );
     const mount = html(
@@ -324,11 +384,13 @@
       '<canvas tabindex="0"></canvas><img class="fallback-watch" src="assets/images/assembly.jpg" alt="SolidWorks"><small data-vitals></small>',
     );
     const controls = html(mount, "div", "lab-options");
-    btn(controls, "choice", t("Vue éclatée", "Exploded view"), () => {}).dataset.explode = "";
-    btn(controls, "choice", t("Recentrer", "Reset"), () => {}).dataset.reset = "";
+    btn(controls, "choice", t("Vue éclatée", "Exploded view", "Vista de despiece", "تفكيك الأجزاء"), () => {}).dataset.explode = "";
+    btn(controls, "choice", t("Recentrer", "Reset", "Centrar", "إعادة التوسيط"), () => {}).dataset.reset = "";
     const hint = t(
       "Glissez sur le bracelet ou utilisez les flèches du clavier.",
       "Drag the watch or use the arrow keys.",
+      "Arrastra la pulsera o usa las flechas del teclado.",
+      "اسحب السوار أو استخدم أسهم لوحة المفاتيح.",
     );
     $("canvas", mount).ariaLabel = hint;
     html(mount, "p", "", hint);
@@ -337,20 +399,31 @@
       [
         "L’écran OLED 128 × 64 affiche les valeurs. La courbe de cette démo est synthétique.",
         "The 128 × 64 OLED shows the readings. The waveform in this demo is synthetic.",
+        "La pantalla OLED de 128 × 64 muestra las lecturas. La curva de esta demostración es sintética.",
+        "تعرض شاشة OLED بدقة 128 × 64 القراءات. المنحنى في هذا العرض اصطناعي.",
       ],
       [
         "La carte Arduino Nano 33 IoT pilote l’acquisition et l’affichage.",
         "An Arduino Nano 33 IoT controls sampling and display.",
+        "Una placa Arduino Nano 33 IoT controla la adquisición y la visualización de datos.",
+        "تتحكم لوحة Arduino Nano 33 IoT في جمع البيانات وعرضها.",
       ],
       [
         "Le document de conception prévoit les modules MLX90614 et MKB0805.",
         "The design document lists the MLX90614 and MKB0805 modules.",
+        "El documento de diseño especifica los módulos MLX90614 y MKB0805.",
+        "تحدّد وثيقة التصميم وحدتي MLX90614 وMKB0805.",
       ],
-      ["La batterie Li-Po alimente le montage.", "A Li-Po battery powers the electronics."],
+      [
+        "La batterie Li-Po alimente le montage.",
+        "A Li-Po battery powers the electronics.",
+        "Una batería Li-Po alimenta el circuito.",
+        "تزوّد بطارية Li-Po الدارة بالطاقة.",
+      ],
     ];
     const opts = choices(
       host,
-      ["OLED", "Arduino", t("Capteurs", "Sensors"), t("Batterie", "Battery")],
+      ["OLED", "Arduino", t("Capteurs", "Sensors", "Sensores", "المستشعرات"), t("Batterie", "Battery", "Batería", "البطارية")],
       (i) => (info.textContent = t(...notes[i])),
     );
     host.insertBefore(opts, info);
@@ -359,7 +432,12 @@
       "details",
       "excerpt",
       "<summary>" +
-        t("Voir les plans SolidWorks du projet", "View original SolidWorks designs") +
+        t(
+          "Voir les plans SolidWorks du projet",
+          "View original SolidWorks designs",
+          "Ver los diseños originales de SolidWorks",
+          "عرض تصاميم SolidWorks الأصلية",
+        ) +
         '</summary><div class="plans"><img src="assets/images/bracelet.jpg" alt="VITATECH"><img src="assets/images/assembly.jpg" alt="VITATECH"></div></details>',
     );
     try {
@@ -385,6 +463,8 @@
       t(
         "Le projet a été simulé dans Proteus. Ici, un exemple simplifié montre comment les capteurs commandent la barrière. Faites entrer ou sortir une voiture pour suivre le compteur.",
         "Adam simulated the system in Proteus. This simplified example shows how sensors control the gate. Move a car in or out to see the count change.",
+        "Simulé el sistema en Proteus. Este ejemplo simplificado muestra cómo los sensores controlan la barrera. Haz entrar o salir un coche para ver cómo cambia el contador.",
+        "حاكيت النظام في Proteus. يوضّح هذا المثال المبسّط كيف تتحكم المستشعرات في الحاجز. أدخل سيارة أو أخرجها لمتابعة تغيّر العدّاد.",
       ),
     );
     const count = html(host, "h3", ""),
@@ -393,9 +473,9 @@
       status = html(host, "p", "park-event");
     status.setAttribute("role", "status");
     let n = 3;
-    const enter = btn(row, "choice", t("Faire entrer une voiture", "Drive in"), () => draw(1));
-    const leave = btn(row, "choice", t("Faire sortir une voiture", "Drive out"), () => draw(-1));
-    btn(row, "choice", t("Recommencer", "Reset"), () => {
+    const enter = btn(row, "choice", t("Faire entrer une voiture", "Drive in", "Entrada de un coche", "إدخال سيارة"), () => draw(1));
+    const leave = btn(row, "choice", t("Faire sortir une voiture", "Drive out", "Salida de un coche", "إخراج سيارة"), () => draw(-1));
+    btn(row, "choice", t("Recommencer", "Reset", "Reiniciar", "البدء من جديد"), () => {
       n = 3;
       draw(0);
     });
@@ -407,38 +487,59 @@
           '<span class="' +
           (i < n ? "taken" : "") +
           '"><b>' +
-          (i < n ? svg("M3 12l3-7h12l3 7v7H3ZM3 12h18M7 15h2m6 0h2", 23) : t("Libre", "Free")) +
+          (i < n ? svg("M3 12l3-7h12l3 7v7H3ZM3 12h18M7 15h2m6 0h2", 23) : t("Libre", "Free", "Libre", "شاغر")) +
           "</b>A" +
           (i + 1) +
           "</span>",
       ).join("");
-      count.textContent = t("Places libres", "Free spaces") + " · " + (8 - n) + "/8";
+      count.textContent = t("Places libres", "Free spaces", "Plazas libres", "الأماكن الشاغرة") + " · " + (8 - n) + "/8";
       enter.disabled = n === 8;
       leave.disabled = !n;
       status.textContent =
         (d === 1
-          ? t("Entrée détectée. La voiture occupe la place A", "Entry detected. The car takes space A") +
+          ? t(
+            "Entrée détectée. La voiture occupe la place A",
+            "Entry detected. The car takes space A",
+            "Entrada detectada. El coche ocupa la plaza A",
+            "رُصد دخول سيارة إلى المكان A",
+          ) +
             n +
             ". "
           : d === -1
-            ? t("Sortie détectée. La place A", "Exit detected. Space A") +
+            ? t(
+              "Sortie détectée. La place A",
+              "Exit detected. Space A",
+              "Salida detectada. La plaza A",
+              "رُصد خروج سيارة. المكان A",
+            ) +
               (n + 1) +
-              t(" se libère. ", " is now free. ")
+              t(" se libère. ", " is now free. ", " queda libre. ", " أصبح شاغرًا. ")
             : t(
-                "Trois voitures sont déjà garées sur les places bleues. ",
-                "Three cars are parked in the blue spaces. ",
-              )) +
+              "Trois voitures sont déjà garées sur les places bleues. ",
+              "Three cars are parked in the blue spaces. ",
+              "Ya hay tres coches en las plazas azules. ",
+              "توجد ثلاث سيارات في الأماكن الزرقاء. ",
+            )) +
         (n === 8
           ? t(
-              "Parking complet. La barrière reste fermée jusqu’à la prochaine sortie.",
-              "Full. The gate stays closed until a car leaves.",
-            )
+            "Parking complet. La barrière reste fermée jusqu’à la prochaine sortie.",
+            "Full. The gate stays closed until a car leaves.",
+            "Aparcamiento completo. La barrera permanecerá cerrada hasta que salga un coche.",
+            "الموقف ممتلئ. سيبقى الحاجز مغلقًا حتى تخرج سيارة.",
+          )
           : !n
-            ? t("Le parking est vide. Faites entrer une voiture.", "The lot is empty. Drive a car in.")
+            ? t(
+              "Le parking est vide. Faites entrer une voiture.",
+              "The lot is empty. Drive a car in.",
+              "El aparcamiento está vacío. Haz entrar un coche.",
+              "الموقف فارغ. أدخل سيارة.",
+            )
             : t(
-                "La barrière peut s’ouvrir pour la prochaine voiture.",
-                "The gate can open for the next car.",
-              ));
+              "La barrière peut s’ouvrir pour la prochaine voiture.",
+              "The gate can open for the next car.",
+              "La barrera puede abrirse para el siguiente coche.",
+              "يمكن فتح الحاجز للسيارة التالية.",
+            ));
     }
     draw(0);
   }
@@ -447,18 +548,26 @@
       host,
       "p",
       "lab-caption",
-      t("CICSIC 2026 · Concept, sans application déployée", "CICSIC 2026 · Concept only"),
+      t(
+        "CICSIC 2026 · Concept, sans application déployée",
+        "CICSIC 2026 · Concept only",
+        "CICSIC 2026 · Solo es un concepto",
+        "CICSIC 2026 · تصوّر أولي فقط",
+      ),
     );
     const lang = html(host, "div", "language-preview");
-    choices(host, ["Français", "English", "العربية"], (i) => {
+    const codes = ["fr", "en", "ar", "es"];
+    const options = choices(host, ["Français", "English", "العربية", "Español"], (i) => {
       lang.dir = i === 2 ? "rtl" : "ltr";
-      lang.lang = ["fr", "en", "ar"][i];
+      lang.lang = codes[i];
       lang.textContent = [
         "Bienvenue. Dans quelle langue souhaitez-vous échanger avec l’équipe ?",
         "Welcome. Which language would you like to use with the team?",
         "مرحبًا. ما اللغة التي تفضلها للتواصل مع الفريق؟",
+        "Hola. ¿En qué idioma prefieres hablar con el equipo?",
       ][i];
-    });
+    }, codes.indexOf(LANG));
+    all("button", options).forEach((button, i) => button.lang = codes[i]);
     html(
       host,
       "p",
@@ -466,6 +575,8 @@
       t(
         "Exemple d’écran d’accueil multilingue imaginé pour illustrer le concept. Aucun renseignement médical n’est demandé.",
         "Illustrative multilingual welcome screen. No medical information is requested.",
+        "Ejemplo de pantalla de bienvenida multilingüe para ilustrar la idea. No se solicita información médica.",
+        "مثال لشاشة ترحيب متعددة اللغات لتوضيح الفكرة. لا يُطلب إدخال أي بيانات طبية.",
       ),
     );
   }
@@ -474,16 +585,31 @@
       host,
       "p",
       "lab-caption",
-      t("Maquette de navigation · Deux publics", "Navigation concept · Two audiences"),
+      t(
+        "Maquette de navigation · Deux publics",
+        "Navigation concept · Two audiences",
+        "Prototipo de navegación · Dos tipos de usuarios",
+        "نموذج للتنقّل · فئتان من المستخدمين",
+      ),
     );
     const box = html(host, "div", "language-preview");
     choices(
       host,
-      [t("Étudiant", "Student"), t("Personnel", "Staff")],
+      [t("Étudiant", "Student", "Estudiantes", "الطلبة"), t("Personnel", "Staff", "Personal", "الموظفون")],
       (i) =>
         (box.textContent = i
-          ? t("Connexion du personnel · Espace de gestion", "Staff login · Management area")
-          : t("Connexion étudiante · Espace résident", "Student login · Resident area")),
+          ? t(
+            "Connexion du personnel · Espace de gestion",
+            "Staff login · Management area",
+            "Acceso del personal · Área de gestión",
+            "دخول الموظفين · مساحة الإدارة",
+          )
+          : t(
+            "Connexion étudiante · Espace résident",
+            "Student login · Resident area",
+            "Acceso de estudiantes · Área de residentes",
+            "دخول الطلبة · مساحة المقيمين",
+          )),
     );
     html(
       host,
@@ -492,6 +618,8 @@
       t(
         "Cette maquette présente la séparation des accès. Elle ne se connecte pas au service de l’université.",
         "This mock-up illustrates separate access paths. It does not connect to the university service.",
+        "Este prototipo ilustra los accesos diferenciados. No se conecta al servicio de la universidad.",
+        "يبيّن النموذج اختلاف مسارات الدخول. لا يتصل بخدمة الجامعة.",
       ),
     );
   }
@@ -618,77 +746,70 @@
     lastLanguage = language;
     const FR = language === "fr",
       ar = language === "ar";
-    const pick = (a, b, c) => (ar ? c : FR ? a : b);
+    const pick = (fr, en, arabic, es) => ({ fr, en, ar: arabic, es })[language];
     $("small", panel).textContent = pick(
       "Réponses issues du portfolio",
       "Answers from the portfolio",
       "إجابات من الملف المهني",
+      "Respuestas basadas en el portafolio",
     );
     input.ariaLabel = input.placeholder = pick(
       "Votre question sur Adam…",
       "Ask about Adam…",
       "اسأل عن آدم…",
+      "Pregunta sobre Adam…",
     );
     input.dir = "auto";
     reply.dir = ar ? "rtl" : "ltr";
     reply.lang = language;
     reply.previousElementSibling.dir = "auto";
+    reply.previousElementSibling.lang = language;
     const normalized = adamIndex.clean(q);
     const prior = adamIndex.rows[prev]?.[4];
     const follow =
       prior !== undefined &&
-      /^(et |and )?(son role|his role|quels outils|which tools|stack|technologies|outils|sa mission|what did he do|what tools did he use|quelles technologies|quels outils a t il utilises|avec quoi|comment ca marche)$/.test(
+      (/^(et |and )?(son role|his role|quels outils|which tools|stack|technologies|outils|sa mission|what did he do|what tools did he use|quelles technologies|quels outils a t il utilises|avec quoi|comment ca marche)$/.test(
         normalized,
-      );
+      ) || /^(su papel|que herramientas|su funcion)$/.test(normalized) || /^(ما دوره|ما الأدوات)/.test(q));
     const id = follow ? prev : adamIndex.rank(q, prev),
       row = adamIndex.rows[id];
-    const arabic = {
-      23: "آدم يقيم في المحمدية، المغرب.",
-      24: "يدرس آدم الهندسة الرقمية والذكاء الاصطناعي في الصحة في SUPTECH Santé بالمحمدية.",
-      25: "البريد المهني لآدم هو 1adamdanipro@gmail.com",
-      26: "يمكنك الاتصال بآدم على الرقم ‎+212 613 262 003.",
-      4: "تشمل مشاريع آدم البحث في الوثائق، وتصنيف بيانات السكري، وسوار VITATECH، ومواقف السيارات الذكية، وإدارة السكن الجامعي، وتصميم HealthBridge AI.",
-      15: "يمكنك التواصل مع آدم عبر البريد 1adamdanipro@gmail.com أو نموذج الاتصال.",
-      31: "آدم منفتح على جميع القطاعات في مجالات الذكاء الاصطناعي وتطوير الويب والأنظمة المدمجة. ولديه أيضاً خلفية في المجال الصحي.",
-      29: "آدم داني طالب هندسة في SUPTECH Santé بالمحمدية، يهتم بالذكاء الاصطناعي وتطوير الويب والأنظمة المدمجة.",
-      18: "مرحباً! اسأل عن دراسة آدم أو مشاريعه أو مدينته أو طرق التواصل معه.",
-    };
     const demo = row?.[4],
       section = row?.[0] || "contact";
     const labels = {
-      contact: ["Contact", "Contact", "التواصل"],
-      about: ["Profil", "Profile", "الملف الشخصي"],
-      hero: ["CV", "CV", "السيرة الذاتية"],
-      experience: ["Expériences", "Experience", "الخبرات"],
-      projects: ["Projets", "Projects", "المشاريع"],
-      skills: ["Compétences", "Skills", "المهارات"],
-      leadership: ["Engagements", "Leadership", "الأنشطة"],
-      certifications: ["Certifications", "Certificates", "الشهادات"],
+      contact: ["Contact", "Contact", "التواصل", "Contacto"],
+      about: ["Profil", "Profile", "الملف الشخصي", "Perfil"],
+      hero: ["CV", "CV", "السيرة الذاتية", "CV"],
+      experience: ["Expériences", "Experience", "الخبرات", "Experiencia"],
+      projects: ["Projets", "Projects", "المشاريع", "Proyectos"],
+      skills: ["Compétences", "Skills", "المهارات", "Competencias"],
+      leadership: ["Engagements", "Leadership", "الأنشطة", "Liderazgo"],
+      certifications: ["Certifications", "Certificates", "الشهادات", "Certificaciones"],
     };
     const projects = [
       "MARBIO RAG",
       "HealthBridge AI",
-      FR ? "Prédiction du diabète" : "Diabetes prediction",
+      pick("Prédiction du diabète", "Diabetes prediction", "التنبؤ بالسكري", "Predicción de la diabetes"),
       "VITATECH",
       "Smart Parking",
-      FR ? "Internat UIB" : "UIB dormitory",
+      pick("Internat UIB", "UIB dormitory", "السكن الجامعي", "Residencia de la UIB"),
     ];
-    const answer = ar ? arabic[id] : row?.[FR ? 2 : 3];
+    const answer = adamIndex.answers[language]?.[id] ?? row?.[FR ? 2 : 3];
     if (!answer) {
       prev = -1;
       reply.textContent = pick(
         "Je n’ai pas assez d’informations pour répondre avec certitude. Pouvez-vous préciser votre question ou choisir un sujet ci-dessous ?",
         "I don’t have enough information to answer confidently. Could you clarify or choose a topic below?",
         "لا أملك معلومات كافية للإجابة بدقة. هل يمكنك توضيح السؤال أو اختيار موضوع؟",
+        "No tengo información suficiente para responder con certeza. ¿Puedes concretar la pregunta o elegir un tema?",
       );
     } else {
       prev = id;
       reply.textContent = answer;
       if (demo !== undefined && (follow || /\b(stack|tools|outils|technologies)\b/.test(normalized))) {
         const card = cards[demo];
-        if (/role|mission|did he do|comment ca marche/.test(normalized)) {
+        if (/role|mission|did he do|comment ca marche|su papel|su funcion/.test(normalized) || /ما دوره/.test(q)) {
           const d = $(".project-desc", card),
-            src = FR ? window.FR[d.dataset.i18n] : d.__en;
+            src = locales[language][d.dataset.i18n] ?? d.__en;
           const tmp = document.createElement("template");
           tmp.innerHTML = src || "";
           reply.textContent =
@@ -703,7 +824,7 @@
               .map((a) => a.textContent.trim())
               .join(" · ");
       }
-      if ((id === 4 || id === 11) && /combien|how many/.test(normalized)) {
+      if ((id === 4 || id === 11) && (/combien|how many|cuant[oa]s/.test(normalized) || /كم/.test(q))) {
         const total = $('[data-i18n="stats.' + (id === 4 ? "projects" : "certs") + '"]')
           .previousElementSibling.dataset.count;
         reply.textContent =
@@ -712,7 +833,8 @@
           pick(
             id === 4 ? "projets présentés." : "certifications présentées.",
             id === 4 ? "projects listed." : "certificates listed.",
-            "",
+            id === 4 ? "مشاريع معروضة." : "شهادات معروضة.",
+            id === 4 ? "proyectos presentados." : "certificaciones presentadas.",
           );
       }
     }
@@ -723,29 +845,28 @@
       else if (section === "hero") cv();
       else document.getElementById(section)?.scrollIntoView();
     });
-    const choices = ar
-      ? ["أين يقيم آدم؟", "ما هي مشاريعه؟", "كيف أتواصل معه؟"]
-      : demo !== undefined
-        ? [
-            pick("Son rôle", "His role"),
-            pick("Quels outils ?", "Which tools?"),
-            pick("Proposer un entretien", "Schedule an interview"),
-          ]
-        : id === 4
-          ? ["MARBIO", "VITATECH", FR ? "Diabète" : "Diabetes", "Parking"]
-          : id === 23 || id === 24
-            ? [
-                pick("Où étudie-t-il ?", "Where does he study?"),
-                pick("Ses stages", "Internships"),
-                pick("Le contacter", "Contact him"),
-              ]
-            : [
-                pick("Ses projets", "Projects"),
-                pick("Ses compétences", "Skills"),
-                pick("Sa ville", "His city"),
-                "CV",
-              ];
+    const choices = demo !== undefined
+      ? [
+          pick("Son rôle", "His role", "ما دوره؟", "Su papel"),
+          pick("Quels outils ?", "Which tools?", "ما الأدوات؟", "¿Qué herramientas?"),
+          pick("Proposer un entretien", "Schedule an interview", "اقتراح مقابلة", "Proponer una entrevista"),
+        ]
+      : id === 4
+        ? ["MARBIO", "VITATECH", pick("Diabète", "Diabetes", "السكري", "Diabetes"), "Parking"]
+        : id === 23 || id === 24
+          ? [
+              pick("Où étudie-t-il ?", "Where does he study?", "أين يدرس؟", "¿Dónde estudia?"),
+              pick("Ses stages", "Internships", "تدريباته", "Prácticas"),
+              pick("Le contacter", "Contact him", "كيف أتواصل معه؟", "Contactar con él"),
+            ]
+          : [
+              pick("Ses projets", "Projects", "مشاريعه", "Sus proyectos"),
+              pick("Ses compétences", "Skills", "مهاراته", "Sus competencias"),
+              pick("Sa ville", "His city", "مدينته", "Su ciudad"),
+              pick("CV", "CV", "السيرة الذاتية", "CV"),
+            ];
     promptList(choices);
+    $(".suggest", panel).lang = language;
     pending = false;
     send.disabled = false;
     clear.disabled = false;
@@ -762,23 +883,28 @@
         (b.innerHTML =
           play +
           [
-            t("Voir le fonctionnement", "How it works"),
-            t("Explorer le concept", "Explore concept"),
-            t("Comparer les modèles", "Compare models"),
-            t("Manipuler en 3D", "Explore in 3D"),
-            t("Comprendre le parking", "Explore parking"),
-            t("Voir les parcours", "View user flows"),
+            t("Voir le fonctionnement", "How it works", "Cómo funciona", "كيف يعمل؟"),
+            t("Explorer le concept", "Explore concept", "Explorar la idea", "استكشف الفكرة"),
+            t("Comparer les modèles", "Compare models", "Comparar modelos", "قارن النماذج"),
+            t("Manipuler en 3D", "Explore in 3D", "Explorar en 3D", "استكشف النموذج ثلاثي الأبعاد"),
+            t("Comprendre le parking", "Explore parking", "Explorar el aparcamiento", "جرّب الموقف"),
+            t("Voir les parcours", "View user flows", "Ver recorridos", "استعرض المسارات"),
           ][i]),
     );
 
-    cvLinks.forEach((a) => (a.textContent = t("Consulter le CV", "View CV")));
+    cvLinks.forEach((a) => (a.textContent = t("Consulter le CV", "View CV", "Ver CV", "السيرة الذاتية")));
 
-    $("small", panel).textContent = t("Réponses issues du portfolio", "Answers from the portfolio");
-    launcher.ariaLabel = t("Interroger Ask Adam AI", "Open Ask Adam AI");
-    clear.title = clear.ariaLabel = t("Nouvelle conversation", "New conversation");
-    $("header button:last-child", panel).ariaLabel = t("Fermer", "Close");
-    send.ariaLabel = t("Envoyer", "Send");
-    input.ariaLabel = input.placeholder = t("Votre question sur Adam…", "Ask about Adam…");
+    $("small", panel).textContent = t(
+      "Réponses issues du portfolio",
+      "Answers from the portfolio",
+      "Respuestas basadas en el portafolio",
+      "إجابات من الملف المهني",
+    );
+    launcher.ariaLabel = t("Interroger Ask Adam AI", "Open Ask Adam AI", "Abrir Ask Adam AI", "فتح مساعد آدم");
+    clear.title = clear.ariaLabel = t("Nouvelle conversation", "New conversation", "Nueva conversación", "محادثة جديدة");
+    $("header button:last-child", panel).ariaLabel = t("Fermer", "Close", "Cerrar", "إغلاق");
+    send.ariaLabel = t("Envoyer", "Send", "Enviar", "إرسال");
+    input.ariaLabel = input.placeholder = t("Votre question sur Adam…", "Ask about Adam…", "Pregunta sobre Adam…", "اسأل عن آدم…");
     if (!log.children.length || log.children.length === 1) {
       log.replaceChildren();
       html(
@@ -788,16 +914,22 @@
         t(
           "Bonjour ! Je peux vous présenter les projets, les compétences et le parcours d’Adam. Que souhaitez-vous découvrir ?",
           "Hi! I can walk you through Adam’s work, skills and experience. What would you like to explore?",
+          "¡Hola! Puedo contarte más sobre los proyectos, las competencias y la trayectoria de Adam. ¿Qué te gustaría saber?",
+          "مرحبًا! يمكنني تعريفك بمشاريع آدم ومهاراته ومساره. ماذا تودّ أن تعرف؟",
         ),
       );
+      log.firstElementChild.lang = LANG;
+      log.firstElementChild.dir = LANG === "ar" ? "rtl" : "ltr";
     }
     const topics = $(".suggest");
+    topics.lang = LANG;
+    input.dir = "auto";
     topics.replaceChildren();
     [
-      t("Ses compétences en IA", "AI skills"),
-      t("Projet MARBIO", "MARBIO project"),
-      t("Ses stages", "Internships"),
-      t("Sa ville", "His city"),
+      t("Ses compétences en IA", "AI skills", "Competencias en IA", "مهاراته في الذكاء الاصطناعي"),
+      t("Projet MARBIO", "MARBIO project", "Proyecto MARBIO", "مشروع MARBIO"),
+      t("Ses stages", "Internships", "Prácticas", "تدريباته"),
+      t("Sa ville", "His city", "Su ciudad", "مدينته"),
     ].forEach((q) => btn(topics, "choice", q, () => ask(q)));
   }
   document.addEventListener("portfolio:language", localize);

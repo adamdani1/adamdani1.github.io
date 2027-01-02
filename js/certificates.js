@@ -7,7 +7,7 @@ function fmtDate(d) {
   if (d.length === 4) return d;
   var p = d.split("-");
   try {
-    return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(LANG === "fr" ? "fr-FR" : "en-GB", {
+    return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(localText("fr-FR", "en-GB", "es-ES", "ar-MA"), {
       month: "short",
       year: "numeric",
     });

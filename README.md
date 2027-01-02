@@ -31,7 +31,7 @@ Je suis élève ingénieur en **Génie digital et IA en santé** à SUPTECH Sant
 
 ![HTML5, CSS, JavaScript, Three.js et GitHub Pages](assets/images/stack.svg)
 
-Ce dépôt contient le code du portfolio bilingue et ses démonstrations interactives. Le site propose un thème clair et sombre, une galerie de certifications et **Ask Adam**, qui sélectionne des réponses préparées directement dans le navigateur.
+Le portfolio est disponible en français, en anglais, en espagnol et en arabe. Le choix de langue est mémorisé dans le navigateur. La version arabe utilise une mise en page de droite à gauche et la police Noto Naskh Arabic hébergée dans ce dépôt. Les CV restent disponibles en français et en anglais. Le site propose un thème clair et sombre, une galerie de certifications et **Ask Adam**, qui sélectionne des réponses préparées directement dans le navigateur.
 
 <details>
 <summary><strong>Lancer le site et modifier son contenu</strong></summary>
@@ -45,7 +45,7 @@ Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1
 | Élément | Fichiers |
 | --- | --- |
 | Structure des rubriques et textes anglais | `index.html` |
-| Traductions et textes animés | `js/translations.js` |
+| Traductions et textes animés | `js/translations.js` et `js/locales.js` |
 | Certificats, chemins des CV et adresse des brouillons | `js/config.js` |
 | Identifiant public Web3Forms pour l’envoi direct | Champ `access_key` de `index.html` |
 | Carrousel et fiches de certifications | `js/certificates.js` et `assets/certificates/` |
@@ -60,7 +60,7 @@ Pour remplacer un CV, mettre à jour le PDF et son aperçu dans `assets/images/`
 
 ## Publication
 
-GitHub Pages publie la branche `main` depuis la racine. Avant une mise à jour, vérifier les deux langues, les thèmes clair et sombre, les liens des CV et l’affichage mobile.
+GitHub Pages publie la branche `main` depuis la racine. Avant une mise à jour, vérifier les quatre langues, les thèmes clair et sombre, les liens des CV et l’affichage mobile.
 
 ## Formulaire de contact
 
@@ -74,4 +74,4 @@ L’ouverture locale en `file://` ou l’absence d’identifiant active uniqueme
 
 ## Crédits
 
-Les licences d’Inter, de Playfair Display, de Simple Icons et de Three.js accompagnent les ressources dans `assets/`. Le module 3D compilé est chargé à la demande depuis `js/vendor/watch.js`.
+Les licences d’Inter, de Playfair Display, de Noto Naskh Arabic, de Simple Icons et de Three.js accompagnent les ressources dans `assets/`. Le module 3D compilé est chargé à la demande depuis `js/vendor/watch.js`.

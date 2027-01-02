@@ -63,8 +63,7 @@
 .btn-cv:hover,
 .btn-primary,
 .btn-submit,
-.stat,
-.lang-thumb {
+.stat {
   background: var(--solid);
 }
 #mobile-menu {

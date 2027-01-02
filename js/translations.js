@@ -1,7 +1,19 @@
 /* ════════════════════════════════════════════════════════════
-   TRADUCTIONS — le HTML contient l'anglais (EN), ce tableau le français (FR).
+   TRADUCTIONS — anglais dans le HTML, français ici, espagnol et arabe dans locales.js.
    ════════════════════════════════════════════════════════════ */
 var FR = {
+  "hero.first": "Adam",
+  "hero.last": "Dani",
+  "hero.full": "Adam Dani",
+  "filter.web": "Web",
+  "filter.iot": "IoT",
+  "tl.school": '<a class="ext" href="https://www.suptech-sante.ma/" target="_blank" rel="noopener">SUPTECH Santé</a>, Mohammedia',
+  "tl.high": "Lycée Yaakoub El Mansour, Fnideq",
+  "exp.responsive": "Design adaptatif",
+  "proj.documents": "Documents",
+  "proj.vectors": "Plongements",
+  "proj.business": "Plan d’affaires",
+  "cert.cat.all": "Toutes",
   "slot.title": "Proposer un créneau d’entretien",
   "slot.date": "Date",
   "slot.hour": "Heure",
@@ -252,6 +264,9 @@ var FR = {
   "mail.subject": "Contact portfolio — ",
 };
 var EN_JS = {
+  "a11y.lang": "Language",
+  "proj.documents": "Documents",
+  "proj.vectors": "Embeddings",
   "meta.title": "Adam Dani | AI, Web Development & Embedded Systems Portfolio",
   "meta.desc":
     "Explore AI, web and embedded systems projects by Adam Dani, an engineering student at SUPTECH Santé in Mohammedia, Morocco. View his experience and CV.",
@@ -269,6 +284,20 @@ var EN_JS = {
   "cert.cat.other": "Other",
 };
 var TYPED = {
+  es: [
+    "aplicaciones de IA",
+    "asistentes de búsqueda documental",
+    "modelos predictivos",
+    "plataformas web completas",
+    "sistemas embebidos",
+  ],
+  ar: [
+    "تطبيقات الذكاء الاصطناعي",
+    "مساعدات للبحث في الوثائق",
+    "نماذج تنبؤية",
+    "منصات ويب متكاملة",
+    "أنظمة مدمجة",
+  ],
   en: [
     "AI-powered applications",
     "document search assistants",
