@@ -195,14 +195,10 @@ function animateAdamDani(host, target, speed = 1) {
 
 (() => {
   const logo = document.querySelector(".nav-brand .ad-mark");
-  if (!logo || !logo.animate || location.hash || window.scrollY > 0 ||
+  const home = !location.hash || location.hash === "#hero";
+  if (!logo || !logo.animate || !home || window.scrollY > 0 ||
       matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const key = "adam-dani:welcome:v2";
-  try {
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
-  } catch (_) { /* La navigation privée peut limiter le stockage. */ }
-  const durationMs = 2000;
+  const durationMs = 2800;
   const originalDurationMs = 1050 + 540;
   animateAdamDani(document.body, logo, originalDurationMs / durationMs);
 })();
