@@ -97,6 +97,117 @@
     </div>
   </div>
 </nav>
+<script>
+// Animation du monogramme d’Adam Dani. Le logo de la barre de navigation
+// détermine la position d'arrivée et les couleurs dans les deux thèmes.
+function animateAdamDani(host, target, speed = 1) {
+  const page = host === document.body;
+  const origin = page ? { left:0, top:0, width:innerWidth, height:innerHeight } : host.getBoundingClientRect();
+  const box = target.getBoundingClientRect();
+  if (box.width < 1 || box.height < 1 || !target.animate) return () => {};
+  const ink = getComputedStyle(target).color;
+  const dot = getComputedStyle(target.querySelector("circle")).fill;
+  const bg = getComputedStyle(host).backgroundColor;
+  const size = Math.min(232, Math.max(122, origin.width * 0.216), origin.height * 0.52);
+  const x = box.left - origin.left + box.width/2 - origin.width/2;
+  const y = box.top - origin.top + box.height/2 - origin.height/2;
+  const layer = document.createElement("div");
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.cssText = "inset:0;z-index:2147483646;isolation:isolate;display:grid;place-items:center;pointer-events:none;overflow:hidden";
+  layer.style.position = page ? "fixed" : "absolute";
+  const curtain = document.createElement("div");
+  curtain.style.cssText = "position:absolute;inset:0;pointer-events:auto;touch-action:pan-y";
+  curtain.style.background = bg;
+  const mark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  mark.setAttribute("viewBox","0 0 77 46");
+  mark.style.cssText = "position:relative;display:block;overflow:visible;transform-origin:center;max-width:none;height:auto";
+  mark.style.width = size + "px";
+  mark.innerHTML = `
+    <g stroke-linejoin="round" stroke-linecap="round" stroke-width=".55">
+      <path pathLength="1" d="M0 42 23 4h10l11 38H33L26 17l-8 14h8l2.6 9H13l-1.2 2Z"/>
+      <path pathLength="1" d="M39 4h17c27 0 27 38 1 38h-8l-2.6-9H56c13 0 14-20 0-20H41.6Z"/>
+    </g>
+    <circle cx="72" cy="38" r="4.5" stroke-width=".45" fill="none"/>
+    <circle cx="72" cy="38" r="4.5"/>`;
+  const [a,d] = mark.querySelectorAll("path");
+  const [ring,point] = mark.querySelectorAll("circle");
+  for (const item of [point,ring]) item.style.transformOrigin = "72px 38px";
+  point.style.fill = dot;
+  ring.style.stroke = dot;
+  layer.append(curtain,mark);
+  host.appendChild(layer);
+  const visibility = target.style.visibility;
+  target.style.visibility = "hidden";
+  const listeners = new AbortController();
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    listeners.abort();
+    clearTimeout(safety);
+    layer.remove();
+    target.style.visibility = visibility;
+  };
+  const safety = setTimeout(close, 1900 / speed);
+  const tween = (el, frames, ms, delay, easing = "linear") =>
+    el.animate(frames, { duration:ms / speed, delay:delay / speed, fill:"both", easing });
+  try {
+    for (const [i,letter] of [a,d].entries()) {
+      letter.style.strokeDasharray = "1 1";
+      letter.style.fill = ink;
+      tween(letter, [
+        { strokeDashoffset:1, stroke:dot, strokeOpacity:0, fillOpacity:0 },
+        { strokeDashoffset:0.90, stroke:dot, strokeOpacity:1, fillOpacity:0, offset:0.08 },
+        { strokeDashoffset:0.14, stroke:ink, strokeOpacity:1, fillOpacity:0.04, offset:0.56 },
+        { strokeDashoffset:0, stroke:ink, strokeOpacity:1, fillOpacity:0.42, offset:0.73 },
+        { strokeDashoffset:0, stroke:ink, strokeOpacity:0, fillOpacity:1 }
+      ], 645, 18 + i*126);
+      tween(letter, [{transform:"translateX(" + (i ? 3.5 : -3.5) + "px)"}, {transform:"none"}], 720, i*96, "cubic-bezier(.18,.72,.21,1)");
+    }
+    tween(point, [
+      {transform:"scale(0)", opacity:0},
+      {transform:"scale(1.2)", opacity:1, offset:0.55},
+      {transform:"scale(1)", opacity:1}
+    ], 240, 685, "cubic-bezier(.2,.75,.32,1)");
+    tween(ring, [
+      {transform:"scale(.90)",opacity:0},
+      {transform:"scale(1)",opacity:0.78,offset:0.06},
+      {transform:"scale(2.35)",opacity:0}
+    ], 335, 727, "cubic-bezier(.12,.62,.36,1)");
+    tween(curtain, [{opacity:1},{opacity:0}], 395, 1195, "cubic-bezier(.34,0,.36,1)");
+    const travel = tween(mark, [
+      {transform:"translate(0,0) scale(1)"},
+      {transform:"translate("+x+"px,"+y+"px) scale("+(box.width/size)+")"}
+    ], 540, 1050, "cubic-bezier(.72,0,.16,1)");
+    travel.onfinish = close;
+    travel.oncancel = close;
+    if (page) {
+      for (const name of ["keydown","wheel","scroll","resize","pagehide","hashchange"]) {
+        window.addEventListener(name,close,{ passive:true,signal:listeners.signal });
+      }
+    }
+    curtain.addEventListener("pointerdown",close,{ signal:listeners.signal });
+  } catch (error) {
+    close();
+  }
+  return close;
+}
+
+(() => {
+  const logo = document.querySelector(".nav-brand .ad-mark");
+  if (!logo || !logo.animate || location.hash || window.scrollY > 0 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const key = "adam-dani:welcome:v2";
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch (_) { /* La navigation privée peut limiter le stockage. */ }
+  const durationMs = 2000;
+  const originalDurationMs = 1050 + 540;
+  animateAdamDani(document.body, logo, originalDurationMs / durationMs);
+})();
+
+</script>
 
 <div id="mobile-menu">
   <a href="#about"          class="mobile-link" data-sec="about"          data-i18n="nav.profile">Profile</a>
